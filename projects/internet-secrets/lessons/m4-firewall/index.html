@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lesson 4: The Fire Wall · Internet Secrets · Scott D. Russell</title>
-<meta name="description" content="Lesson 4 of Internet Secrets: Eve takes over Bob's computer, so Bob builds a fire wall and opens numbered gates (ports) only for what he needs.">
+<meta name="description" content="Lesson 4 of Internet Secrets: Eve takes over Bob's computer, so Bob builds a fire wall and opens numbered gates (ports) only for what he needs, and sees that the wall checks traffic both ways.">
 <link rel="icon" href="../../../../shared/favicon.png" type="image/png">
 <link rel="stylesheet" href="../../../../shared/portfolio.css">
 <link rel="stylesheet" href="../shared/lesson.css">
@@ -59,7 +59,10 @@
    hits it burns, Eve's packets and Alice's email alike. Only then do
    numbered gates (ports) appear, one at a time: gate 25 for email, then
    gate 22 for remote control. The learner sets both gates (Send traffic
-   waits until they are right) and watches the result.
+   waits until they are right) and watches the result. Last, traffic goes
+   both ways: Bob's reply goes out, the wall remembers Bob's call to Alice
+   so her answer gets back in through shut gate 22 while Eve's packet
+   burns, and a hidden program's packet burns on its way out.
    Sources: NIST SP 800-41 Rev. 1, Guidelines on Firewalls [6].
    Code organized with help from Claude (Anthropic).
    ===================================================================== */
@@ -74,11 +77,15 @@ const WALL = { x: 760, y: 110, w: 110, h: 750 }, GY = [320, 620], GH = 120;
 const GATE_X = WALL.x + WALL.w / 2, FRONT = WALL.x - 88;       // a packet waiting at a gate sits at FRONT
 const ROOM_X = 1468, SHOP = { x: 1090, y: 130, w: 460, h: 720 };
 const SEND_X = 360;                        // where a packet waits next to its sender
+const BACK = WALL.x + WALL.w + 90;         // where a packet leaving Bob's shop waits, inside the wall
+const OUT_X = ROOM_X - 4;                  // where a packet leaving Bob's shop starts, in its room
+const NOTE = { x: 430, y: 172 };           // the wall's list of calls Bob made
 const FIRE = '#f97316', FIRE2 = '#fde047';
 const slotX = (j) => FRONT - 190 * j;
 
 Object.assign(Anim.ICONS, {
   terminal: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M12 15h5"/>',
+  file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
 });
 
 // ---------------------------------------------------------------- art
@@ -289,6 +296,16 @@ function scene(st) {
   // ---- packets
   S.add('mail', 'parcel', { icon: 'mail', port: 25, tag: 'Email', from: 'from Alice' }, { x: SEND_X, y: GY[0], num: 0, o: 0, s: 0.8, z: 3 });
   S.add('ctl', 'parcel', { icon: 'terminal', port: 22, tag: 'Control', from: 'from Eve' }, { x: SEND_X, y: GY[1], edge: C.red, num: 0, o: 0, s: 0.8, z: 3 });
+  // ---- traffic both ways (the end of the lesson)
+  S.add('dirIn', 'text', { size: 26, weight: 600, hi: C.cyan }, { x: 60, y: 818, content: '→  **Inbound**: in to Bob', fill: C.soft, o: 0 });
+  S.add('dirOut', 'text', { size: 26, weight: 600, hi: C.green }, { x: 60, y: 862, content: '←  **Outbound**: out from Bob', fill: C.soft, o: 0 });
+  S.add('listLbl', 'text', { size: 22, weight: 700, mono: true, ls: 2 }, { x: NOTE.x - 150, y: 128, content: "THE WALL'S LIST", fill: C.amber, o: 0 });
+  S.add('noteLn', 'path', { d: `M ${NOTE.x + 155} ${NOTE.y} L ${WALL.x - 24} ${NOTE.y}`, dash: '8 8' }, { stroke: C.amber, sw: 3, o: 0, z: 1 });
+  S.add('note', 'packet', { text: 'Bob called Alice', size: 24, w: 300, h: 56 }, { x: NOTE.x, y: NOTE.y, edge: C.amber, ink: C.ink, o: 0, z: 1 });
+  S.add('reply', 'parcel', { icon: 'mail', port: 25, from: 'from Bob' }, { x: OUT_X, y: GY[0], edge: C.green, o: 0, s: 0.6, z: 3 });
+  S.add('call', 'parcel', { icon: 'terminal', port: 22, from: 'from Bob' }, { x: OUT_X, y: GY[1], edge: C.green, o: 0, s: 0.6, z: 3 });
+  S.add('ans', 'parcel', { icon: 'terminal', port: 22, from: 'from Alice' }, { x: SEND_X, y: GY[0], o: 0, s: 0.8, z: 3 });
+  S.add('leak', 'parcel', { icon: 'file', tag: 'Files', from: 'to Eve' }, { x: OUT_X, y: GY[1], edge: C.red, num: 0, o: 0, s: 0.6, z: 3 });
   WAVE.forEach((it, i) => S.add('p' + i, 'parcel', { icon: GICON[it.g], port: PORTS[it.g], from: it.k === 'a' ? 'from Alice' : 'from Eve' }, { x: 140, y: GY[it.g], edge: it.k === 'a' ? C.cyan : C.red, o: 0, s: 0.4, z: 3 }));
 
   const ids = (pre, n) => Array.from({ length: n }, (_, i) => pre + i);
@@ -387,8 +404,8 @@ function scene(st) {
     .beat(0.6, (s) => gates(s, r));
 
   // 14. Results
-  S.step({ head: 'Perfect gates.', body: "Alice's emails came through gate **25**. Eve's packets hit gate **22** and **burned**. Bob's shop is open for email and safe from Eve. **Tap Bob's shop** for the rule to remember.",
-    go: [SHOP.x + SHOP.w / 2, 100, 360, 80, 'The rule to remember'] });
+  S.step({ head: 'Perfect gates.', body: "Alice's emails came through gate **25**. Eve's packets hit gate **22** and **burned**. Bob's shop is open for email and safe from Eve. But traffic doesn't only come in. **Tap Bob** to see what goes out.",
+    go: [SHOP.x + 80, 790, 150, 150, 'Traffic goes both ways', 'side tight'] });
   const Q = [[], []];
   WAVE.forEach((it, i) => Q[it.g].push(i));
   const all = WAVE.map((_, i) => 'p' + i);
@@ -408,8 +425,66 @@ function scene(st) {
   }
   S.beat(0.6, (s) => { s.tally.content = `**${r[0] ? 3 : 0}** of 3 emails in\n**${r[1] ? 0 : 3}** of 3 attacks burned`; s.tally.o = 1; s.netLbl.o = 0; });
 
-  // 15. Wrap up
-  S.step({ head: 'Open only the gates you need.', body: 'The wall burns anything that does not come through an open gate. Gate **25** stays open for email, gate **22** stays shut. Next, check yourself.' })
+  // ================================================================ BOTH WAYS
+  // 15. Inbound and outbound
+  S.step({ head: 'Traffic goes both ways.', body: "So far every packet came **in** from the internet. That's **inbound** traffic. Bob sends packets **out** too, like a reply to Alice. That's **outbound** traffic. **Tap Send reply**.", act: actReply })
+    .beat(0.6, (s) => { s.tally.o = 0; s.netLbl.o = 1; calm(s); })
+    .beat(0.8, (s) => { s.dirIn.o = 1; s.dirOut.o = 1; })
+    .beat(0.6, (s) => Object.assign(s.reply, { x: OUT_X, y: GY[0], o: 1, s: 0.6, ok: 0, glow: 0 }));
+
+  // 16. The reply goes out
+  S.step({ head: 'The wall checks the way out too.', body: "Bob's reply is email, so the wall lets it out through gate **25** and it reaches Alice. Every packet has to get past the wall, coming **in** or going **out**. Now Bob wants to help Alice fix her computer from far away. **Tap Bob's computer**.",
+    go: [SHOP.x + SHOP.w / 2, GY[1], SHOP.w - 60, 150, 'Help Alice', 'tight'] })
+    .beat(0.9, (s) => Object.assign(s.reply, { x: BACK, s: 0.8, glow: 1 }))
+    .beat(0.9, (s) => Object.assign(s.reply, { x: FRONT, glow: 0 }))
+    .beat(1.1, (s) => Object.assign(s.reply, { x: SEND_X, ok: 1 }), (id) => (id === 'reply' ? { arc: 30 } : null));
+
+  // 17. Bob calls out through gate 22, and the wall writes it down
+  S.step({ head: "Bob's call goes out through gate 22.", body: 'Gate **22** stays shut to anyone coming **in**. But Bob started this call, so the wall lets it **out**. It also writes it down on its list: **Bob called Alice**. **Tap Alice** to see her computer answer.',
+    go: [140, GY[0], 170, 230, 'Tap Alice'] })
+    .beat(0.5, (s) => { s.reply.o = 0; })
+    .beat(0.6, (s) => Object.assign(s.call, { x: OUT_X, y: GY[1], o: 1, s: 0.6, ok: 0, glow: 0 }))
+    .beat(0.9, (s) => Object.assign(s.call, { x: BACK, s: 0.8, glow: 1 }))
+    .beat(0.7, (s) => { s.wall.g1 = 1; })
+    .beat(0.9, (s) => Object.assign(s.call, { x: FRONT, glow: 0 }))
+    .beat(1.2, (s) => { Object.assign(s.call, { x: SEND_X, y: GY[0], ok: 1 }); s.wall.g1 = 0; })
+    .beat(0.9, (s) => { s.listLbl.o = 1; s.noteLn.o = 1; Object.assign(s.note, { o: 1, glow: 1 }); })
+    .beat(0.5, (s) => { s.note.glow = 0; });
+
+  // 18. Alice's answer comes back in
+  S.step({ head: "Alice's answer gets in.", body: "Her answer asks for gate **22**, the shut one. The wall checks its list: Bob called Alice, so this is an **answer** to Bob, and the wall lets it in. **Tap Eve** to see if she can sneak in the same way.",
+    go: [140, GY[1], 190, 190, 'Try it, Eve', 'top'] })
+    .beat(0.5, (s) => { s.call.o = 0; })
+    .beat(0.6, (s) => Object.assign(s.ans, { x: SEND_X, y: GY[0], o: 1, s: 0.8, ok: 0, glow: 0 }))
+    .beat(1.1, (s) => Object.assign(s.ans, { x: FRONT, y: GY[1], glow: 1 }))
+    .beat(0.7, (s) => Object.assign(s.note, { edge: C.green, glow: 1 }))
+    .beat(0.7, (s) => { s.wall.g1 = 1; })
+    .beat(1.2, (s) => { Object.assign(s.ans, { x: ROOM_X, s: 0.46, ok: 1, glow: 0 }); s.room1.stroke = C.green; })
+    .beat(0.7, (s) => { s.wall.g1 = 0; Object.assign(s.note, { edge: C.amber, glow: 0 }); });
+
+  // 19. Eve tries the same trick
+  S.step({ head: "Eve isn't on the list.", body: 'Bob never called Eve, so her packet is not an answer. Gate **22** stays shut and her packet **burns**. **Tap Bob\'s computer** to see one more sneaky trick.',
+    go: [SHOP.x + SHOP.w / 2, GY[1], SHOP.w - 60, 150, 'One more trick', 'tight'] })
+    .beat(0.5, (s) => { s.ans.o = 0; s.room1.stroke = C.line; })
+    .beat(0.6, (s) => fresh(s.ctl, GY[1], { num: 1 }))
+    .beat(1.0, (s) => { s.ctl.x = FRONT + 6; Object.assign(s.note, { edge: C.red, glow: 1 }); })
+    .beat(1.6, (s) => { s.ctl.burn = 1; })
+    .beat(0.5, (s) => { s.ctl.o = 0; Object.assign(s.note, { edge: C.amber, glow: 0 }); });
+
+  // 20. A hidden program tries to get out
+  S.step({ head: 'A hidden program tries to sneak out.', body: "Say Eve tricked Bob into running a hidden program. It tries to send Bob's files **out** to Eve, through a gate Bob never opened. **Tap the packet** to send it.", act: actLeak })
+    .beat(0.6, (s) => { s.room1.stroke = C.red; s.roomIc1.tint = C.red; })
+    .beat(0.6, (s) => Object.assign(s.leak, { x: OUT_X, y: GY[1], o: 1, s: 0.6, burn: 0, glow: 1 }));
+
+  // 21. It burns on the way out
+  S.step({ head: 'It burns on the way out.', body: "The wall checks outbound traffic too. Bob never chose to let this out, so it **burns** before it leaves. Bob's files stay in his shop. **Tap the wall** for the rule to remember.",
+    go: [GATE_X, (GY[0] + GY[1]) / 2, 150, 170, 'The rule to remember', 'top tight'] })
+    .beat(1.3, (s) => Object.assign(s.leak, { x: BACK, y: (GY[0] + GY[1]) / 2, s: 0.8, glow: 0 }))
+    .beat(1.6, (s) => { s.leak.burn = 1; })
+    .beat(0.5, (s) => { s.leak.o = 0; calm(s); });
+
+  // 22. Wrap up
+  S.step({ head: 'The wall watches both ways.', body: "**Inbound**: only open gates, or answers to someone Bob called. **Outbound**: only what Bob chose to send. Anything else burns, coming in or going out. Next, check yourself." })
     .beat(0.6, (s) => { s.tally.o = 0; s.netLbl.o = 1; calm(s); })
     .beat(0.6, (s) => { fresh(s.mail, GY[0], { num: 1 }); fresh(s.ctl, GY[1], { num: 1 }); })
     .beat(1.0, (s) => { s.mail.x = FRONT; s.ctl.x = FRONT + 6; })
@@ -421,6 +496,8 @@ function scene(st) {
 // ---------------------------------------------------------------- learner actions
 function actBuild(ctx) { ctx.button(GATE_X, WALL.y + WALL.h / 2, 'Build the wall', () => ctx.done({})); }
 function actSend(ctx, id, label) { ctx.hit(SEND_X, GY[0], 190, 110, label, () => ctx.done({}), 'top'); }
+function actReply(ctx) { ctx.hit(OUT_X, GY[0], 124, 100, 'Send reply', () => ctx.done({}), 'top tight'); }
+function actLeak(ctx) { ctx.hit(OUT_X, GY[1], 124, 100, 'Send it', () => ctx.done({}), 'top tight'); }
 function actSendCtl(ctx) { ctx.hit(SEND_X, GY[1], 190, 110, 'Send it', () => ctx.done({}), 'top'); }
 function actLight(ctx) {
   ctx.hit(GATE_X, WALL.y + WALL.h / 2, 150, WALL.h, 'Light it', () => ctx.done({}), 'top tight');
