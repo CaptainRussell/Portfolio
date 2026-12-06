@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Block Recovery Toolkit · Scott D. Russell</title>
+<meta name="description" content="Block Recovery Toolkit: a digital forensics tool that sorts a pile of shuffled disk blocks back into the files they came from, using each file format's own structure as evidence. Runs offline in the browser or from Python.">
+<link rel="icon" href="../../shared/favicon.png" type="image/png">
+<link rel="stylesheet" href="../../shared/portfolio.css">
+<script src="../../shared/portfolio.js"></script>
+</head>
+<body style="--tone:#0891b2">
+<header class="pf-bar">
+  <a class="pf-up" href="../../"><span class="pf-back"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>All projects</span><span class="pf-brand"><img class="pf-mark" src="../../shared/img/scott-russell-sm.jpg" alt="" width="26" height="26"><span class="pf-name">Scott D. Russell</span><span class="pf-sub">Cybersecurity Portfolio</span></span></a>
+  <nav><button class="pf-pill pf-theme" type="button">Light</button></nav>
+</header>
+
+<div class="proj-head"><div class="wrap">
+  <div class="proj-title"><span class="proj-icon art" aria-hidden="true"><img src="card.svg" alt="" width="56" height="56"></span>
+  <div><p class="kicker">Security tool · Digital Forensics (CYBSC 5360)</p>
+  <h1>Block Recovery Toolkit</h1>
+  <p class="sub">A tool that takes a pile of shuffled disk blocks, with no record of which file each one came from, and sorts them back into their files.</p></div></div>
+  <ul class="facts">
+    <li><b>Course:</b> CYBSC 5360, Iowa State University</li>
+    <li><b>Year:</b> Fall 2026</li>
+    <li><b>Role:</b> Sole designer, developer and author</li>
+    <li><b>Built with:</b> Python and JavaScript</li>
+  </ul>
+  <div class="pcards feature" style="--rows:3">
+    <a class="pcard" href="toolkit/BlockRecovery.html" style="--i:0"><span class="icon art" aria-hidden="true"><img src="card.svg" alt="" width="64" height="64"></span><span class="body"><span class="name">Run it in your browser</span><span class="blurb">Drop a ZIP of blocks on the page and watch each one find its file. Nothing to install, nothing uploaded.</span></span></a>
+    <a class="pcard" href="sample/sample-blockset.zip" style="--i:1"><span class="icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M17 13.5v7M14 17.5l3 3 3-3"/></svg></span><span class="body"><span class="name">Get a sample block set</span><span class="blurb">167 shuffled blocks from a PDF, a Word file and a picture. ZIP.</span></span></a>
+    <a class="pcard" href="block-recovery-toolkit.zip" style="--i:2"><span class="icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></span><span class="body"><span class="name">Download the tool</span><span class="blurb">Browser edition, Python package, tests and evaluation scripts. ZIP.</span></span></a>
+    <a class="pcard" href="../../view/?d=block-paper" style="--i:3"><span class="icon" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span><span class="body"><span class="name">Read the write-up</span><span class="blurb">Design, evaluation, forensic principles and limits. PDF.</span></span></a>
+  </div>
+</div></div>
+
+<main class="wrap">
+  <div class="prose">
+    <h2>The idea</h2>
+    <p>When the index that says which disk blocks belong to which file is destroyed, an investigator is left with a pile of blocks and no pointers. The usual fix is to guess each block's file from its own bytes. That breaks down fast: an encrypted PDF and a photo both look like random bytes, so a guess cannot tell them apart.</p>
+
+    <h2>What I built</h2>
+    <ol class="steps">
+      <li><b>Makes a first guess.</b> It reads every block, without changing anything, and guesses its file from signatures, text and randomness.</li>
+      <li><b>Proves each block's place.</b> A block only joins a file when that file's own structure accepts it at one exact spot: the PDF's map of itself and its checksums, the Word file's internal file system, the picture decoding cleanly.</li>
+      <li><b>Explains each one.</b> Every block gets a one-line reason anyone can check, plus a report page, a block map and the hashes of everything it read.</li>
+    </ol>
+
+    <h2>What I found</h2>
+    <ul>
+      <li>On the 899-block practice set from my Digital Forensics course, it sorted every block into its file. The first guess alone left 209 blocks (23%) undecided.</li>
+      <li>The PDF and Word sets are confirmed by the files' own checksums and tables, not by a statistical score.</li>
+      <li>On new test sets with a known answer, it sorted 94% of blocks correctly, against 61% for the first guess alone.</li>
+      <li>The Python and browser editions give byte-for-byte identical results.</li>
+    </ul>
+    <div class="callout"><p><b>Limits:</b> it reads PDF, Word (.doc) and JPEG only, and a second picture in the same pile caused every sorting error it made.</p></div>
+
+    <p>The sample set's <a href="sample/answer_key.csv">answer key</a> lists where each block really belongs. The exact method and the full results are in <a href="../../view/?d=block-paper">the write-up</a>.</p>
+  </div>
+</main>
+
+<footer class="pf-foot">
+  <img class="foot-mark" src="../../shared/img/scott-russell-sm.jpg" alt="" width="52" height="52">
+  <p class="motto">Capt Scott D. Russell, USAF</p>
+  <p class="tagline">M.S. Cybersecurity · Iowa State University</p>
+  <p class="source-line">Block Recovery Toolkit · Digital Forensics, Iowa State University, Fall 2026 · <a href="../../">All projects</a></p>
+  <p class="created-by">Views are my own and do not reflect the official position of the U.S. Air Force, the Department of Defense or the U.S. Government.</p>
+</footer>
+</body>
+</html>

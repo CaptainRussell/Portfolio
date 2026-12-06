@@ -1,4 +1,4 @@
-"""The positions of one file being rebuilt, and which block sits at each."""
+"""The positions of one file being checked, and which block sits at each."""
 
 BS = 512
 

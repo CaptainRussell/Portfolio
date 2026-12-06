@@ -7,6 +7,6 @@ projects/ads/**/*.raw
 __pycache__/
 *.pyc
 projects/ads/**/*.sqlite
-projects/ads/project3/eval/sets/
-projects/ads/project3/recovered*/
-projects/ads/project3/tests/data/
+projects/block-recovery/toolkit/eval/sets/
+projects/block-recovery/toolkit/recovered*/
+projects/block-recovery/toolkit/tests/data/

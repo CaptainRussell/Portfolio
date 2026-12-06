@@ -8,11 +8,9 @@ from . import recover
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="blockrecover",
-                                 description="Sort shuffled 512-byte blocks into files and rebuild each file.")
+                                 description="Sort shuffled 512-byte blocks into one set per file.")
     ap.add_argument("blocks", help="a folder of block files, or a .zip holding one")
-    ap.add_argument("--out", default="recovered", help="folder for the rebuilt files and the report")
-    ap.add_argument("--thorough", action="store_true",
-                    help="search the picture more widely (much slower, often a cleaner bottom)")
+    ap.add_argument("--out", default="recovered", help="folder for the block map, summary and report")
     ap.add_argument("--quiet", action="store_true")
     a = ap.parse_args(argv)
 
@@ -20,7 +18,7 @@ def main(argv=None):
         if not a.quiet:
             print("%-10s %s" % (stage, msg), flush=True)
 
-    R = recover.run(a.blocks, progress=progress, thorough=a.thorough)
+    R = recover.run(a.blocks, progress=progress)
     s = recover.write(R, a.out)
     try:
         from . import report
@@ -29,8 +27,8 @@ def main(argv=None):
         pass
     print()
     for f in s["files"]:
-        print("%-5s %-14s %4d blocks  %s  %s" % (f["kind"], f["name"], f["blocks"],
-                                                "checked" if f["ok"] else "INCOMPLETE", f["note"]))
+        print("%-5s %4d blocks  %s  %s" % (f["kind"], f["blocks"],
+                                          "checked" if f["ok"] else "NOT CONFIRMED", f["note"]))
     if s["unplaced"]:
         print("not placed: %d blocks" % len(s["unplaced"]))
     print("written to", a.out)

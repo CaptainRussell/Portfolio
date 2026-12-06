@@ -1,7 +1,7 @@
-"""Simple measurements of one block, used to sort blocks before any file is rebuilt.
+"""Simple measurements of one block, used for a first guess before the structural checks.
 
 These are the first-pass answer to "which file is this block from?". They are
-cheap and need no other block, but they are only a guess: the rebuild that follows
+cheap and need no other block, but they are only a guess: the structural step that follows
 is what settles each block.
 """
 

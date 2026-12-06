@@ -1,0 +1,23 @@
+[
+ {
+  "set": "set01",
+  "blocks": 204,
+  "first_guess_right": 123,
+  "first_guess_unsure": 66,
+  "sorted_right": 183
+ },
+ {
+  "set": "set02",
+  "blocks": 209,
+  "first_guess_right": 114,
+  "first_guess_unsure": 87,
+  "sorted_right": 197
+ },
+ {
+  "set": "set03",
+  "blocks": 173,
+  "first_guess_right": 118,
+  "first_guess_unsure": 37,
+  "sorted_right": 173
+ }
+]

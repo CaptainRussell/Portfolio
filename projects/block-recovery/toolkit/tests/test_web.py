@@ -1,7 +1,7 @@
 """The browser edition must give the same answers as the Python toolkit.
 
 Node runs the JavaScript engine (the very code inside BlockRecovery.html) on the same
-blocks, and every block's file and position must match. Skipped when Node is not installed.
+blocks, and every block's file and reason must match. Skipped when Node is not installed.
 
     py -3 -m unittest tests.test_web
 """
@@ -41,8 +41,8 @@ if (fs.statSync(src).isDirectory()) items = fs.readdirSync(src).map(n => [n, new
 else items = BR.recover.readZip(new Uint8Array(fs.readFileSync(src)));
 const R = BR.recover.run(BR.recover.makeBlocks(items), null, stages);
 const out = BR.recover.summarize(R);
-process.stdout.write(JSON.stringify({ files: out.summary.files.map(f => [f.kind, f.ok, f.md5]),
-  rows: out.blocks.map(r => [r.block, r.file, r.position]) }));
+process.stdout.write(JSON.stringify({ files: out.summary.files.map(f => [f.kind, f.ok, f.blocks]),
+  rows: out.blocks.map(r => [r.block, r.file, r.how]) }));
 """
 
 
@@ -55,8 +55,8 @@ def python_answer(src, stages):
             S = json.load(fh)
     finally:
         shutil.rmtree(out, ignore_errors=True)
-    return {"files": [[f["kind"], f["ok"], f["md5"]] for f in S["summary"]["files"]],
-            "rows": [[r["block"], r["file"], r["position"]] for r in S["blocks"]]}
+    return {"files": [[f["kind"], f["ok"], f["blocks"]] for f in S["summary"]["files"]],
+            "rows": [[r["block"], r["file"], r["how"]] for r in S["blocks"]]}
 
 
 @unittest.skipUnless(NODE, "Node is not installed")
@@ -110,7 +110,7 @@ class TestBrowserEdition(unittest.TestCase):
         return folder
 
     @unittest.skipUnless(Image, "Pillow is not installed")
-    def test_same_picture_order(self):
+    def test_same_picture_set(self):
         folder = self.picture_folder("picture")
         stages = ("PDF", "Word", "JPEG")
         self.assertEqual(self.node_answer(folder, stages), python_answer(folder, stages))
@@ -120,7 +120,7 @@ class TestBrowserEdition(unittest.TestCase):
         folder = self.picture_folder("missing", drop=6)
         stages = ("PDF", "Word", "JPEG")
         py = python_answer(folder, stages)
-        self.assertEqual([f[:2] for f in py["files"]], [["JPEG", False]])
+        self.assertEqual(py["files"][0][0], "JPEG")
         self.assertEqual(self.node_answer(folder, stages), py)
 
     @unittest.skipUnless(os.path.exists(COURSE_SET), "course block set not present")

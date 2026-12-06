@@ -21,11 +21,10 @@
     "    });",
     "    var blocks = BR.recover.makeBlocks(items);",
     "    postMessage({ ev: 'blocks', names: blocks.map(function (b) { return b.name; }) });",
-    "    var R = BR.recover.run(blocks, send, null, m.data.thorough);",
+    "    var R = BR.recover.run(blocks, send, null);",
     "    R.input = input;",
     "    var out = BR.recover.summarize(R), data = BR.recover.reportData(R, out.summary);",
-    "    var files = R.files.map(function (f) { return { name: f.name, kind: f.kind, bytes: f.data }; });",
-    "    postMessage({ ev: 'result', data: data, summary: out, csv: BR.recover.csv(out.blocks), files: files });",
+    "    postMessage({ ev: 'result', data: data, summary: out, csv: BR.recover.csv(out.blocks) });",
     "  } catch (e) { postMessage({ ev: 'error', msg: e && e.message ? e.message : String(e) }); }",
     "};"].join("\n");
 
@@ -38,7 +37,7 @@
       var url = URL.createObjectURL(new Blob([WORKER], { type: "text/javascript" }));
       worker = new Worker(url);
       worker.onmessage = function (m) { on(m.data); };
-      worker.postMessage({ files: loaded, thorough: $("#thorough").checked }, loaded.map(function (f) { return f.buf; }));
+      worker.postMessage({ files: loaded }, loaded.map(function (f) { return f.buf; }));
     });
   }
   function feed(line, stage) {
@@ -64,18 +63,16 @@
       showTrack(m.kind, m.at, null);
     } else if (m.ev === "trying") {
       now("PDF stream " + m.stream + ": trying each candidate as block " + m.done + " of " + m.of, 0.1 + 0.3 * (m.done / m.of));
-    } else if (m.ev === "picture") {
-      now("Picture: block " + m.done + " of " + m.of + " decoded and judged by how its rows join", 0.55 + 0.4 * (m.done / m.of));
-      if (m.path) showTrack("JPEG", [null].concat(m.path), null, true);
     } else if (m.ev === "result") {
       result = m;
-      m.data.files.forEach(function (f) { showTrack(f.kind, f.at, f.how); });
+      m.data.files.forEach(function (f) { showTrack(f.kind, f.at); });
       finished();
     } else if (m.ev === "error") {
       feed("Stopped: " + m.msg, "error"); now("Stopped: " + m.msg);
     }
   }
-  function showTrack(kind, at, how, live) {
+  // a file's set: one cell per block it holds, filled as blocks are confirmed (count only, not order)
+  function showTrack(kind, at) {
     var tr = tracks[kind];
     if (!tr || tr.n !== at.length) {
       if (tr) tr.el.remove();
@@ -86,37 +83,27 @@
       $("#tracks").appendChild(el);
       tr = tracks[kind] = { el: el, cells: list, n: at.length, shown: new Array(at.length).fill(null) };
     }
-    var placed = 0;
-    at.forEach(function (name, p) {
-      if (name) placed++;
-      if (tr.shown[p] === name) return;
-      var c = tr.cells[p];
-      if (tr.shown[p]) { var old = tiles.get(tr.shown[p]); if (old) old.classList.remove("gone"); }
-      tr.shown[p] = name;
-      c.className = name ? "on" + (how && /not confirmed/.test(how[p] || "") ? " unsure" : "") : "";
-      c.title = name ? name + " at position " + p + (how && how[p] ? " - " + how[p] : "") : "position " + p;
-      if (name) { var t = tiles.get(name); if (t) t.classList.add("gone"); }
-    });
-    tr.el.querySelector(".cnt").textContent = placed + " of " + at.length + (live ? " (trying)" : "");
+    var names = at.filter(Boolean);
+    names.forEach(function (name) { var t = tiles.get(name); if (t) t.classList.add("gone"); });
+    tr.cells.forEach(function (c, k) { var on = k < names.length; if (on !== (c.className === "on")) c.className = on ? "on" : ""; });
+    tr.el.querySelector(".cnt").textContent = names.length + " of " + at.length;
   }
 
   function finished() {
     var s = result.summary.summary;
     now("Done", 1);
-    $("#title").textContent = "Sorted and rebuilt";
+    $("#title").textContent = "Sorted";
     $("#done").classList.remove("hidden");
-    $("#donemsg").textContent = s.files.map(function (f) { return KIND[f.kind] + ": " + f.blocks + " blocks" + (f.ok ? ", checked" : ", not fully confirmed"); }).join(" · ") +
+    $("#donemsg").textContent = s.files.map(function (f) { return KIND[f.kind] + ": " + f.blocks + " blocks" + (f.ok ? (f.kind === "JPEG" ? ", by elimination" : ", checked") : ", not confirmed"); }).join(" · ") +
       (s.unplaced.length ? " · " + s.unplaced.length + " blocks left over" : "");
     var dl = $("#dl"); dl.innerHTML = "";
-    result.files.forEach(function (f) { addDl(dl, f.name, f.bytes, f.kind === "PDF" ? "application/pdf" : f.kind === "JPEG" ? "image/jpeg" : "application/msword"); });
     addDl(dl, "block_map.csv", new TextEncoder().encode(result.csv), "text/csv");
     addDl(dl, "summary.json", new TextEncoder().encode(JSON.stringify(result.summary, null, 1)), "application/json");
     var rep = reportHtml();
     addDl(dl, "report.html", new TextEncoder().encode(rep), "text/html");
     var all = [];
-    result.files.forEach(function (f) { all.push([f.name, f.bytes]); });
     all.push(["block_map.csv", new TextEncoder().encode(result.csv)], ["summary.json", new TextEncoder().encode(JSON.stringify(result.summary, null, 1))], ["report.html", new TextEncoder().encode(rep)]);
-    addDl(dl, "Everything (.zip)", zipStore(all), "application/zip", "recovered.zip");
+    addDl(dl, "Everything (.zip)", zipStore(all), "application/zip", "sorted.zip");
     var fr = $("#rep"); fr.srcdoc = rep; $("#norep").classList.add("hidden");
     var tab = document.querySelector('.tab[data-tab="report"]'); tab.classList.add("ping");
   }
@@ -135,7 +122,7 @@
     var parts = [], central = [], off = 0;
     function le(n, w) { var a = []; for (var i = 0; i < w; i++) a.push((n >>> (8 * i)) & 255); return a; }
     items.forEach(function (it) {
-      var name = new TextEncoder().encode("recovered/" + it[0]), d = it[1], c = crc32(d);
+      var name = new TextEncoder().encode("sorted/" + it[0]), d = it[1], c = crc32(d);
       var head = [].concat(le(0x04034b50, 4), le(20, 2), le(0, 2), le(0, 2), le(0, 2), le(0x21, 2), le(c, 4), le(d.length, 4), le(d.length, 4), le(name.length, 2), le(0, 2));
       parts.push(new Uint8Array(head), name, d);
       central.push(new Uint8Array([].concat(le(0x02014b50, 4), le(20, 2), le(20, 2), le(0, 2), le(0, 2), le(0, 2), le(0x21, 2), le(c, 4), le(d.length, 4), le(d.length, 4),
