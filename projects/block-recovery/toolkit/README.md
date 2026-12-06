@@ -17,6 +17,8 @@ py -3 -m blockrecover CP3-3-blockset.zip --out recovered
 ```
 
 (`python3` on Mac or Linux.) The input is the ZIP itself or the folder of block files.
+To try it without the course set, use `sample-blockset.zip` (167 blocks from a PDF, a Word file
+and a picture, made by `eval/make_sets.py`, seed 3; its answer key is `answer_key.csv`).
 The output folder holds:
 
 * `recovered.pdf`, `recovered.doc`, `recovered.jpg`: the rebuilt files.
