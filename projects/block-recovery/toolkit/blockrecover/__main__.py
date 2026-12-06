@@ -10,7 +10,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="blockrecover",
                                  description="Sort shuffled 512-byte blocks into one set per file.")
     ap.add_argument("blocks", help="a folder of block files, or a .zip holding one")
-    ap.add_argument("--out", default="recovered", help="folder for the block map, summary and report")
+    ap.add_argument("--out", default="sorted", help="folder for the block map, summary and report")
     ap.add_argument("--quiet", action="store_true")
     a = ap.parse_args(argv)
 

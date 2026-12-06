@@ -37,19 +37,19 @@
 <main class="wrap">
   <div class="prose">
     <h2>The idea</h2>
-    <p>When the index that says which disk blocks belong to which file is destroyed, an investigator is left with a pile of blocks and no pointers. The usual fix is to guess each block's file from its own bytes. That breaks down fast: an encrypted PDF and a photo both look like random bytes, so a guess cannot tell them apart.</p>
+    <p>When the index that says which disk blocks belong to which file is destroyed, an investigator is left with a shuffled pile of blocks, like loose pages from several books with no page numbers. The usual fix is to guess each block's file from clues in its own bytes. That breaks down fast: an encrypted PDF and a photo both look like random noise, so a guess can't tell them apart.</p>
 
     <h2>What I built</h2>
     <ol class="steps">
-      <li><b>Makes a first guess.</b> It reads every block, without changing anything, and guesses its file from signatures, text and randomness.</li>
-      <li><b>Proves each block's place.</b> A block only joins a file when that file's own structure accepts it at one exact spot: the PDF's map of itself and its checksums, the Word file's internal file system, the picture decoding cleanly.</li>
-      <li><b>Explains each one.</b> Every block gets a one-line reason anyone can check, plus a report page, a block map and the hashes of everything it read.</li>
+      <li><b>Makes a first guess.</b> It reads every block, without changing anything, and guesses its file from clues like file signatures, readable text and how random the data looks.</li>
+      <li><b>Proves each block's place.</b> A block only joins a file when that file's own bookkeeping says it fits in one exact spot: the PDF's table of contents and built-in checksums, or the Word file's own index. The picture gets whatever is left over.</li>
+      <li><b>Explains each one.</b> Every block gets a one-line reason anyone can check, plus a report page, a spreadsheet of every block and a digital fingerprint of everything it read.</li>
     </ol>
 
     <h2>What I found</h2>
     <ul>
       <li>On the 899-block practice set from my Digital Forensics course, it sorted every block into its file. The first guess alone left 209 blocks (23%) undecided.</li>
-      <li>The PDF and Word sets are confirmed by the files' own checksums and tables, not by a statistical score.</li>
+      <li>The PDF and Word sets are confirmed by the files' own built-in checks, not by a best guess.</li>
       <li>On new test sets with a known answer, it sorted 94% of blocks correctly, against 61% for the first guess alone.</li>
       <li>The Python and browser editions give byte-for-byte identical results.</li>
     </ul>
