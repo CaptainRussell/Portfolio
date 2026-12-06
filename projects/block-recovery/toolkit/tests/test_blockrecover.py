@@ -1,6 +1,6 @@
 """Tests for the block recovery toolkit.
 
-    py -3 -m unittest discover -s tests        (from the project3 folder)
+    py -3 -m unittest discover -s tests        (from the toolkit folder)
 
 The tests that need Pillow (to make JPEGs) are skipped without it. The course
 block set is not part of the repository; if it is placed at
@@ -144,17 +144,19 @@ class TestJPEG(unittest.TestCase):
         fake = data[:sof] + data[sof:sof + 2 + struct.unpack(">H", data[sof + 2:sof + 4])[0]] + b"\xff\xe5\x60\x00"
         self.assertEqual(streams.header_check(fake), (False, None))
 
-    def test_keeps_the_set_when_no_order_fits(self):
-        from blockrecover import jpegfile
+    def test_picture_set_by_elimination(self):
+        from blockrecover import recover
         data = self.picture()
         data += b"\0" * (-len(data) % 512)
         bl = [Block("B%02d" % i, data[512 * i:512 * i + 512], i) for i in range(len(data) // 512)]
-        k = len(bl) // 2
-        pool = bl[:k] + bl[k + 1:]                  # one block of the picture is missing
-        L = jpegfile.rebuild(pool)
-        self.assertFalse(L.exact)
-        self.assertEqual(sorted(b.name for b in L.at if b), sorted(b.name for b in pool))
-        self.assertTrue(all(h.startswith("not confirmed") for h in L.how[1:-1]))
+        shuffled = bl[:]
+        random.Random(3).shuffle(shuffled)
+        R = recover.run(shuffled)
+        self.assertEqual([f["kind"] for f in R.files], ["JPEG"])
+        self.assertEqual(sorted(b.name for b in R.files[0]["layout"].at), sorted(b.name for b in bl))
+        self.assertEqual(R.unplaced, [])
+        header = next(h for b, h in zip(R.files[0]["layout"].at, R.files[0]["layout"].how) if b.name == "B00")
+        self.assertIn("JPEG signature", header)
 
     def decode_all(self, data):
         h = jpeg.Header(data)
@@ -170,27 +172,19 @@ class TestJPEG(unittest.TestCase):
         for kw in ({}, {"subsampling": 0}, {"restart_marker_blocks": 3}):
             self.assertTrue(self.decode_all(self.picture(**kw)).done, kw)
 
-    def test_reorders_a_small_picture(self):
-        from blockrecover import jpegfile
-        data = self.picture()
-        data += b"\0" * (-len(data) % 512)
-        bl = [Block("B%02d" % i, data[512 * i:512 * i + 512], i) for i in range(len(data) // 512)]
-        shuffled = bl[:]
-        random.Random(3).shuffle(shuffled)
-        L = jpegfile.rebuild(shuffled)
-        self.assertEqual([b.name for b in L.at], [b.name for b in bl])
-
 
 @unittest.skipUnless(os.path.exists(COURSE_SET), "course block set not present")
 class TestCourseSet(unittest.TestCase):
     def test_pdf_and_word(self):
         from blockrecover import recover
-        R = recover.run(COURSE_SET, stages=("PDF", "Word"))
+        R = recover.run(COURSE_SET)
         kinds = {f["kind"]: f for f in R.files}
         self.assertTrue(kinds["PDF"]["ok"])
         self.assertTrue(kinds["Word"]["ok"])
         self.assertEqual(sum(1 for b in kinds["PDF"]["layout"].at if b), 271)
         self.assertEqual(sum(1 for b in kinds["Word"]["layout"].at if b), 284)
+        self.assertEqual(sum(1 for b in kinds["JPEG"]["layout"].at if b), 344)
+        self.assertEqual(R.unplaced, [])
 
 
 if __name__ == "__main__":

@@ -1,9 +1,11 @@
-"""The whole job: sort a pile of blocks into files and put each file back together.
+"""The whole job: sort a pile of blocks into one set per file.
 
 Order of work: the PDF first (its own map places most of it, and its encryption
 lets every other block be ruled out quickly), then the Word file from what is
-left, then the JPEG picture from what is left after that. A block's file is
-the file it was placed in; the first-pass guess is kept beside it for comparison.
+left, then the JPEG picture from what is left after that. A PDF or Word block's
+file is the file whose own structure accepts it at a checked place; the JPEG set
+is what remains, by elimination. The first-pass guess is kept beside each block
+for comparison. The tool sorts blocks; it does not write rebuilt files.
 """
 
 import hashlib
@@ -11,8 +13,8 @@ import json
 import os
 import time
 
-from . import blocks as blockmod, classify, jpegfile, pdf, streams, word
-from .layout import PlaceError
+from . import blocks as blockmod, classify, features, pdf, streams, word
+from .layout import Layout, PlaceError
 
 
 # The MD5 the course published for its block set
@@ -45,7 +47,7 @@ class Result:
         return out
 
 
-def run(path_or_blocks, progress=None, stages=("PDF", "Word", "JPEG"), thorough=False):
+def run(path_or_blocks, progress=None, stages=("PDF", "Word", "JPEG")):
     blocks = blockmod.load(path_or_blocks) if isinstance(path_or_blocks, str) else path_or_blocks
     R = Result(blocks)
     if isinstance(path_or_blocks, str) and os.path.isfile(path_or_blocks):
@@ -71,13 +73,13 @@ def run(path_or_blocks, progress=None, stages=("PDF", "Word", "JPEG"), thorough=
                 for p, b in placed:
                     P.place(p, b, "inside stream %d (%s)" % (s["num"], kind))
                 if placed:
-                    say("stream", "object %d, %s: %d blocks ordered and checked" % (s["num"], kind, len(placed)))
+                    say("stream", "object %d, %s: %d blocks placed and checked" % (s["num"], kind, len(placed)))
             ok, note = True, "every stream decrypts and closes correctly (zlib checksums, JPEG end markers)"
         except PlaceError as e:
             ok, note = False, str(e)
             say("PDF", "stopped:", e)
         if getattr(P, "L", None) is not None:
-            R.files.append(_file("PDF", "recovered.pdf", P.L, P.size, ok, note))
+            R.files.append(_file("PDF", P.L, ok, note))
             free = list(P.free.values())
 
     # Word
@@ -87,7 +89,6 @@ def run(path_or_blocks, progress=None, stages=("PDF", "Word", "JPEG"), thorough=
             W.anchor()
             # leftovers: low-content blocks that are not JPEG picture data. (A mostly-zero
             # Word block can pass the JPEG byte rule by chance; picture data is never that sparse.)
-            from . import features
             cands = [b for b in W.free.values() if b"\xff\xd9" not in b.data and not b.data.startswith(b"\xff\xd8")
                      and features.entropy(b.data) < 6.5
                      and not (features.jpeg_scan_like(b.data) == "yes" and features.entropy(b.data) >= 6.0)]
@@ -97,21 +98,17 @@ def run(path_or_blocks, progress=None, stages=("PDF", "Word", "JPEG"), thorough=
             ok, note = False, str(e)
             say("Word", "stopped:", e)
         if getattr(W, "L", None) is not None:
-            R.files.append(_file("Word", "recovered.doc", W.L, W.L.n * 512, ok, note))
+            R.files.append(_file("Word", W.L, ok, note))
             free = list(W.free.values())
 
-    # JPEG
+    # JPEG: the blocks left after the PDF and Word, by elimination
     if "JPEG" in stages and any(b.data[:3] == b"\xff\xd8\xff" for b in free):
-        try:
-            L = jpegfile.rebuild(free, log=say, beams=jpegfile.THOROUGH if thorough else jpegfile.BEAMS)
-            used = {b.name for b in L.at if b}
-            free = [b for b in free if b.name not in used]
-            exact = getattr(L, "exact", True)
-            R.files.append(_file("JPEG", "recovered.jpg", L, None, exact,
-                                 "decodes to the last row, then the end-of-image marker" if exact else
-                                 "best order found; some blocks could not be placed with confidence"))
-        except PlaceError as e:
-            say("JPEG", "stopped:", e)
+        L, ok = jpeg_set(free)
+        R.files.append(_file("JPEG", L, ok,
+                             "assigned by elimination: the blocks left after the PDF and Word, "
+                             "with the header block found by its JPEG signature"))
+        say("picture", "%d blocks left after the PDF and Word form the picture's set" % len(free))
+        free = []
 
     R.unplaced = free
     say("done", "%d blocks placed in %d files, %d left over" % (
@@ -119,41 +116,42 @@ def run(path_or_blocks, progress=None, stages=("PDF", "Word", "JPEG"), thorough=
     return R
 
 
-def _file(kind, name, L, size, ok, note):
-    return {"kind": kind, "name": name, "layout": L, "size": size, "ok": ok, "note": note}
+def jpeg_set(free):
+    """The picture's set: every block left, in the order given, each with its reason."""
+    L = Layout(len(free))
+    ok = any(b.data[:3] == b"\xff\xd8\xff" for b in free)
+    for p, b in enumerate(free):
+        scan = features.jpeg_scan_like(b.data)
+        if b.data[:3] == b"\xff\xd8\xff":
+            how = "JPEG signature (FF D8 FF): the picture's header block"
+        elif b"\xff\xd9" in b.data:
+            how = "left after the PDF and Word; holds the end-of-image marker (FF D9)"
+        elif scan == "yes":
+            how = "left after the PDF and Word; every FF byte is followed by 00, as in JPEG picture data"
+        elif scan == "unsure":
+            how = "left after the PDF and Word; consistent with JPEG picture data"
+        else:
+            how = "left after the PDF and Word; holds JPEG marker bytes (header tables or markers)"
+        L.put(p, b, how)
+    return L, ok
 
 
-def file_bytes(f):
-    data = b"".join((b.data if b else b"\0" * 512) for b in f["layout"].at)
-    if f["kind"] == "JPEG":
-        k = data.rfind(b"\xff\xd9")
-        if k >= 0:
-            data = data[:k + 2]
-    elif f["size"]:
-        data = data[:f["size"]]
-    return data
+def _file(kind, L, ok, note):
+    return {"kind": kind, "layout": L, "ok": ok, "note": note}
 
 
 def write(R, out):
-    """Rebuilt files, the full block map (CSV and JSON), and the run log."""
+    """The block map (CSV and JSON) and the run log."""
     os.makedirs(out, exist_ok=True)
     placed = R.placed()
     rows = []
-    for f in R.files:
-        data = file_bytes(f)
-        with open(os.path.join(out, f["name"]), "wb") as fh:
-            fh.write(data)
-        f["sha256"] = hashlib.sha256(data).hexdigest()
-        f["md5"] = hashlib.md5(data).hexdigest()
-        f["bytes"] = len(data)
     for b in R.blocks:
         g, why = R.guesses[b.name]
         f, p = placed.get(b.name, (None, None))
         rows.append({
             "block": b.name, "md5": hashlib.md5(b.data).hexdigest(),
             "first_guess": g, "first_guess_reason": why,
-            "file": f["kind"] if f else "unplaced", "position": p,
-            "offset": p * 512 if p is not None else None,
+            "file": f["kind"] if f else "unplaced",
             "how": f["layout"].how[p] if f else "",
         })
     with open(os.path.join(out, "block_map.csv"), "w", newline="", encoding="utf-8") as fh:
@@ -163,8 +161,7 @@ def write(R, out):
         w.writerows(rows)
     summary = {
         "blocks": len(R.blocks),
-        "files": [{k: f[k] for k in ("kind", "name", "ok", "note", "bytes", "md5", "sha256")}
-                  | {"blocks": sum(1 for x in f["layout"].at if x), "positions": f["layout"].n}
+        "files": [{k: f[k] for k in ("kind", "ok", "note")} | {"blocks": sum(1 for x in f["layout"].at if x)}
                   for f in R.files],
         "unplaced": [b.name for b in R.unplaced],
         "input": R.input,

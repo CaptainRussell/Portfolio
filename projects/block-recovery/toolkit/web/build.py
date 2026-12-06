@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.join(HERE, ".."))
 from blockrecover import jpeg  # noqa: E402
 
 ORDER = ["base", "tables", "features", "pdfcrypt", "pdflex", "inflate", "binfmt", "jpeg", "pdf", "streams", "word",
-         "jpegfile", "recover"]
+         "recover"]
 
 
 def tables_js():

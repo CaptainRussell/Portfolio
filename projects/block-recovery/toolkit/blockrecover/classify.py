@@ -1,8 +1,8 @@
 """First-pass guess at which file each block came from, from the block alone.
 
-This is the quick answer, made before any file is rebuilt, and it is reported
+This is the quick answer, made before the structural checks, and it is reported
 next to the final answer so the two can be compared. The final answer comes from
-the rebuild: a block belongs to a file when it has a place in that file.
+the structural step: a block belongs to a file when that file's structure accepts it.
 """
 
 import re

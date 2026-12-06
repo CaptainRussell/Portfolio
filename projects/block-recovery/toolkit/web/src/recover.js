@@ -1,5 +1,5 @@
-// blocks.py, recover.py and report.data(): load a block set, rebuild every file, and the
-// data the report page draws itself from.
+// blocks.py, recover.py and report.data(): load a block set, sort it into one set per file,
+// and the data the report page draws itself from.
 "use strict";
 (function () {
   var B = BR.base, BS = 512;
@@ -71,7 +71,7 @@
   }
 
   // ---- the whole job -------------------------------------------------------------------
-  function run(blocks, progress, stages, thorough) {
+  function run(blocks, progress, stages) {
     stages = stages || ["PDF", "Word", "JPEG"];
     var R = { blocks: blocks, files: [], log: [], t0: Date.now() };
     function say(stage) {
@@ -95,7 +95,7 @@
           var r = BR.streams.order(P, s, null, say, progress && function (k, n, path) { progress({ ev: "trying", kind: "PDF", stream: s.num, done: k, of: n }); });
           r[1].forEach(function (pb) { P.place(pb[0], pb[1], "inside stream " + s.num + " (" + r[0] + ")"); });
           if (r[1].length) {
-            say("stream", "object " + s.num + ", " + r[0] + ": " + r[1].length + " blocks ordered and checked");
+            say("stream", "object " + s.num + ", " + r[0] + ": " + r[1].length + " blocks placed and checked");
             if (progress) progress({ ev: "placed", kind: "PDF", at: P.L.at.map(function (b) { return b ? b.name : null; }) });
           }
         });
@@ -104,7 +104,7 @@
         if (!(e instanceof B.PlaceError)) throw e;
         ok = false; note = e.message; say("PDF", "stopped:", e.message);
       }
-      if (P.L) { R.files.push({ kind: "PDF", name: "recovered.pdf", layout: P.L, size: P.size, ok: ok, note: note }); free = Array.from(P.free.values()); }
+      if (P.L) { R.files.push({ kind: "PDF", layout: P.L, ok: ok, note: note }); free = Array.from(P.free.values()); }
     }
 
     if (stages.indexOf("Word") >= 0 && free.some(function (b) { return B.startsWith(b.data, BR.word.MAGIC); })) {
@@ -124,39 +124,38 @@
         wok = false; wnote = e.message; say("Word", "stopped:", e.message);
       }
       if (W.L) {
-        R.files.push({ kind: "Word", name: "recovered.doc", layout: W.L, size: W.L.n * BS, ok: wok, note: wnote });
+        R.files.push({ kind: "Word", layout: W.L, ok: wok, note: wnote });
         free = Array.from(W.free.values());
         if (progress) progress({ ev: "placed", kind: "Word", at: W.L.at.map(function (b) { return b ? b.name : null; }) });
       }
     }
 
     if (stages.indexOf("JPEG") >= 0 && free.some(function (b) { return b.data[0] === 0xFF && b.data[1] === 0xD8 && b.data[2] === 0xFF; })) {
-      try {
-        var L = BR.jpegfile.rebuild(free, say, thorough ? BR.jpegfile.THOROUGH : BR.jpegfile.BEAMS, progress && function (k, n, path) {
-          progress({ ev: "picture", done: k, of: n, path: path ? path.map(function (b) { return b.name; }) : null });
-        });
-        var used = new Set(L.at.filter(Boolean).map(function (b) { return b.name; }));
-        free = free.filter(function (b) { return !used.has(b.name); });
-        var exact = L.exact !== false;
-        R.files.push({ kind: "JPEG", name: "recovered.jpg", layout: L, size: null, ok: exact,
-          note: exact ? "decodes to the last row, then the end-of-image marker" : "best order found; some blocks could not be placed with confidence" });
-      } catch (e) {
-        if (!(e instanceof B.PlaceError)) throw e;
-        say("JPEG", "stopped:", e.message);
-      }
+      // the blocks left after the PDF and Word, by elimination
+      var js = jpegSet(free);
+      R.files.push({ kind: "JPEG", layout: js[0], ok: js[1],
+        note: "assigned by elimination: the blocks left after the PDF and Word, with the header block found by its JPEG signature" });
+      say("picture", free.length + " blocks left after the PDF and Word form the picture's set");
+      if (progress) progress({ ev: "placed", kind: "JPEG", at: js[0].at.map(function (b) { return b.name; }) });
+      free = [];
     }
     R.unplaced = free;
     say("done", (blocks.length - free.length) + " blocks placed in " + R.files.length + " files, " + free.length + " left over");
     return R;
   }
 
-  function fileBytes(f) {
-    var data = B.concat(f.layout.at.map(function (b) { return b ? b.data : new Uint8Array(BS); }));
-    if (f.kind === "JPEG") {
-      var k = B.rfind(data, B.fromB("\xff\xd9"), 0, data.length);
-      if (k >= 0) data = data.subarray(0, k + 2);
-    } else if (f.size) data = data.subarray(0, f.size);
-    return data;
+  function jpegSet(free) {   // recover.jpeg_set(): every block left, in the order given, with its reason
+    var L = new BR.Layout(free.length), ok = free.some(function (b) { return b.data[0] === 0xFF && b.data[1] === 0xD8 && b.data[2] === 0xFF; });
+    free.forEach(function (b, p) {
+      var scan = BR.features.jpegScanLike(b.data), how;
+      if (b.data[0] === 0xFF && b.data[1] === 0xD8 && b.data[2] === 0xFF) how = "JPEG signature (FF D8 FF): the picture's header block";
+      else if (B.find(b.data, B.fromB("\xff\xd9")) >= 0) how = "left after the PDF and Word; holds the end-of-image marker (FF D9)";
+      else if (scan === "yes") how = "left after the PDF and Word; every FF byte is followed by 00, as in JPEG picture data";
+      else if (scan === "unsure") how = "left after the PDF and Word; consistent with JPEG picture data";
+      else how = "left after the PDF and Word; holds JPEG marker bytes (header tables or markers)";
+      L.put(p, b, how);
+    });
+    return [L, ok];
   }
   function placedMap(R) {
     var m = new Map();
@@ -165,42 +164,31 @@
   }
   function summarize(R) {
     var placed = placedMap(R), rows = [];
-    R.files.forEach(function (f) {
-      var data = fileBytes(f);
-      f.bytes = data.length; f.md5 = B.hex(BR.pdfcrypt.md5(data)); f.sha256 = sha256(data); f.data = data;
-    });
     R.blocks.forEach(function (b) {
       var g = R.guesses.get(b.name), fp = placed.get(b.name) || [null, null];
       rows.push({ block: b.name, md5: B.hex(BR.pdfcrypt.md5(b.data)), first_guess: g[0], first_guess_reason: g[1],
-        file: fp[0] ? fp[0].kind : "unplaced", position: fp[1], offset: fp[1] !== null ? fp[1] * BS : null, how: fp[0] ? fp[0].layout.how[fp[1]] : "" });
+        file: fp[0] ? fp[0].kind : "unplaced", how: fp[0] ? fp[0].layout.how[fp[1]] : "" });
     });
     var summary = {
       blocks: R.blocks.length,
-      files: R.files.map(function (f) { return { kind: f.kind, name: f.name, ok: f.ok, note: f.note, bytes: f.bytes, md5: f.md5, sha256: f.sha256,
-        blocks: f.layout.at.filter(Boolean).length, positions: f.layout.n }; }),
+      files: R.files.map(function (f) { return { kind: f.kind, ok: f.ok, note: f.note, blocks: f.layout.at.filter(Boolean).length }; }),
       unplaced: R.unplaced.map(function (b) { return b.name; }), input: R.input || null, log: R.log
     };
     return { summary: summary, blocks: rows };
   }
-  function b64(u8) {
-    var s = "";
-    for (var i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192));
-    return btoa(s);
-  }
   function reportData(R, summary) {   // report.data()
     var placed = placedMap(R);
     var files = R.files.map(function (f) {
-      var info = summary.files.filter(function (x) { return x.name === f.name; })[0], item = Object.assign({}, info);
+      var info = summary.files.filter(function (x) { return x.kind === f.kind; })[0], item = Object.assign({}, info);
       item.how = f.layout.how; item.at = f.layout.at.map(function (b) { return b ? b.name : null; });
-      if (f.kind === "JPEG") item.preview = "data:image/jpeg;base64," + b64(f.data);
       return item;
     });
     return { credit: "Created by Captain Scott Russell for CPRE 5360", files: files,
-      blocks: R.blocks.map(function (b) { var fp = placed.get(b.name) || [null, null], g = R.guesses.get(b.name); return [b.name, fp[0] ? fp[0].kind : "", fp[1], g[0], g[1]]; }),
+      blocks: R.blocks.map(function (b) { var fp = placed.get(b.name) || [null, null], g = R.guesses.get(b.name); return [b.name, fp[0] ? fp[0].kind : "", fp[0] ? fp[0].layout.how[fp[1]] : "", g[0], g[1]]; }),
       unplaced: summary.unplaced, input: summary.input, log: summary.log, total: R.blocks.length };
   }
   function csv(rows) {
-    var cols = ["block", "md5", "first_guess", "first_guess_reason", "file", "position", "offset", "how"];
+    var cols = ["block", "md5", "first_guess", "first_guess_reason", "file", "how"];
     function q(v) { v = v === null || v === undefined ? "" : String(v); return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
     return cols.join(",") + "\r\n" + rows.map(function (r) { return cols.map(function (c) { return q(r[c]); }).join(","); }).join("\r\n") + "\r\n";
   }
@@ -212,6 +200,6 @@
     return { name: name, md5: md5, sha256: sha256(data), course_set: md5 === COURSE_MD5 };
   }
 
-  BR.recover = { fingerprint: fingerprint, run: run, readZip: readZip, makeBlocks: makeBlocks, fileBytes: fileBytes, summarize: summarize,
+  BR.recover = { fingerprint: fingerprint, run: run, readZip: readZip, makeBlocks: makeBlocks, jpegSet: jpegSet, summarize: summarize,
     reportData: reportData, csv: csv, sha256: sha256 };
 })();

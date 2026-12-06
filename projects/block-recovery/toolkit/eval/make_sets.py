@@ -25,10 +25,10 @@ from PIL import Image, ImageDraw, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # Prose for the test documents: the term paper when this sits in the portfolio repo,
-# otherwise this toolkit's own write-up (as in the downloaded ZIP).
+# otherwise this toolkit's own README (as in the downloaded ZIP).
 TEXT_SOURCE = os.path.join(HERE, "..", "..", "..", "ads", "paper", "paper.md")
 if not os.path.exists(TEXT_SOURCE):
-    TEXT_SOURCE = os.path.join(HERE, "..", "WRITEUP.md")
+    TEXT_SOURCE = os.path.join(HERE, "..", "README.md")
 
 
 def landscape(rng, w, h):
