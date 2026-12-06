@@ -50,4 +50,4 @@ The slides and paper are built in the private `CPRE5990` repo. Its `Final Report
 
 ## Updating ADS
 
-Work on ADS directly in `projects/ads/` (run its tests from `projects/ads/tool`). When the final paper (December 2026) lands, update the paper link and the "November 2026 draft" wording in `projects/ads/index.html`.
+Work on ADS directly in `projects/ads/` (run its tests from `projects/ads/tool`). The site links the final report (December 2026), `projects/ads/paper/CPRE 5360 Final Report - Russell.pdf`, through `view/?d=ads-paper`.

@@ -1,5 +1,7 @@
 # Term paper
 
+* `CPRE 5360 Final Report - Russell.pdf`: the final report (December 6, 2026, 6 pages, IEEE two-column). The site links this one.
+* `CPRE 5360 Final Report - Russell.docx`: the same report as an editable Word file.
 * `CPRE 5360 Term Paper Draft - Russell.pdf`: the November 1 submission (4 pages, IEEE two-column).
 * `CPRE 5360 Term Paper Draft - Russell.docx`: the same paper as an editable Word file.
 * `paper.md`: the source the paper was first built from. **Since 31 Oct the Word file is the master**: it has hand edits (page 1 layout) and Fig. 3, which `paper.md` does not. Rebuilding from `paper.md` would undo them, so edit the Word file.
