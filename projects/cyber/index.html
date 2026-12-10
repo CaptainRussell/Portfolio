@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cyber Projects · Scott D. Russell</title>
+<meta name="description" content="Cybersecurity projects by Capt Scott D. Russell: cryptanalysis research, digital forensics tools, network security lessons and IoT network research.">
+<link rel="icon" href="../../shared/favicon.png" type="image/png">
+<link rel="stylesheet" href="../../shared/portfolio.css">
+<script src="../../shared/portfolio.js"></script>
+<style>
+/* the project cards: same as the hub cards, two per row */
+.pcards.hub{grid-template-columns:repeat(2,minmax(0,1fr));max-width:760px;margin:22px auto 0}
+.pcards.hub .pcard{background:var(--surface);min-height:112px;padding:14px 16px}
+.pcards.hub .icon.photo img{object-fit:cover}
+.pcards.hub .icon.pic{background:none;box-shadow:none}
+.pcards.hub .icon.pic img{object-fit:contain}
+@media (max-width:640px){.pcards.hub{grid-template-columns:1fr}.pcards.hub .pcard{min-height:0}}
+</style>
+</head>
+<body style="--tone:#1f6feb">
+<header class="pf-bar">
+  <a class="pf-up" href="../../"><span class="pf-back"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>All projects</span><span class="pf-brand"><img class="pf-mark" src="../../shared/img/scott-russell-sm.jpg" alt="" width="26" height="26"><span class="pf-name">Scott D. Russell</span><span class="pf-sub">Cybersecurity Portfolio</span></span></a>
+  <nav><button class="pf-pill pf-theme" type="button">Light</button></nav>
+</header>
+
+<div class="proj-head"><div class="wrap">
+  <div class="proj-title"><span class="proj-icon art" aria-hidden="true"><img src="../../shared/img/card-cyber.webp" alt="" width="56" height="56"></span>
+  <div><p class="kicker">M.S. Cybersecurity · Iowa State University</p>
+  <h1>Cyber Projects</h1>
+  <p class="sub">Cryptanalysis research, digital forensics tools, network security lessons and IoT network research.</p></div></div>
+</div></div>
+
+<main class="wrap">
+  <div class="pcards hub" id="cards"></div>
+</main>
+
+<footer class="pf-foot">
+  <img class="foot-mark" src="../../shared/img/scott-russell-sm.jpg" alt="" width="52" height="52">
+  <p class="motto">Capt Scott D. Russell, USAF</p>
+  <p class="tagline">M.S. Cybersecurity · Iowa State University</p>
+  <p class="source-line">Every project here was designed and built by me. · <a href="../../">All projects</a></p>
+  <p class="created-by">Views are my own and do not reflect the official position of the U.S. Air Force, the Department of Defense or the U.S. Government.</p>
+</footer>
+
+<script>
+/* One card per cybersecurity project. Add a project by giving it a folder
+   under projects/ (copy an existing one, its back pill says "Cyber Projects"),
+   then adding one entry here. img: photo:true fills the tile, otherwise the
+   picture is drawn as is. */
+const CYBER = [
+  {href:"../daniels-cipher/", tone:"#a8434f", img:"../../shared/img/card-cipher.svg", photo:true,
+   name:"Card-Shuffle Stream Cipher",
+   blurb:"M.S. creative component: every cycle and every key of a new hand cipher, mapped exhaustively."},
+  {href:"../ads/", tone:"#1f6feb", img:"../../shared/img/card-ads.webp", photo:true,
+   name:"Artifact Disagreement Scorer",
+   blurb:"Forensics triage tool that flags files whose Windows records disagree. Runs in the browser."},
+  {href:"../block-recovery/", tone:"#0891b2", img:"../block-recovery/card.svg",
+   name:"Block Recovery Toolkit",
+   blurb:"Forensics tool that sorts shuffled disk blocks back into their files. Runs in the browser."},
+  {href:"../internet-secrets/", tone:"#0d9488", img:"../internet-secrets/card.svg",
+   name:"Internet Secrets",
+   blurb:"Animated, interactive lessons that teach anyone how the internet moves and protects their data."},
+  {href:"../time-sensitive-iot/", tone:"#d97706", img:"../time-sensitive-iot/card.webp", photo:true,
+   name:"Time-Sensitive IoT Networks",
+   blurb:"Team research on keeping wireless sensor networks fast and reliable."}
+];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+document.getElementById("cards").innerHTML = CYBER.map(p => `<a class="pcard" href="${esc(p.href)}" style="--tone:${p.tone}">
+  <span class="icon art ${p.photo ? "photo" : "pic"}" aria-hidden="true"><img src="${esc(p.img)}" alt="" width="56" height="56"></span>
+  <span class="body"><span class="name">${esc(p.name)}</span><span class="blurb">${esc(p.blurb)}</span></span></a>`).join("");
+</script>
+</body>
+</html>
