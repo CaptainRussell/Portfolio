@@ -263,6 +263,24 @@
       <div class="ab" style="left:1670px;top:760px;width:150px;height:150px;background:#fff;border-radius:10px;padding:8px;box-shadow:0 2px 10px rgba(0,0,0,.12)"><img src="qr.svg" alt="QR code for the project page" style="width:134px;height:134px"></div>`,
     notes: 'Good afternoon. My final project for Digital Forensics is a tool called the Artifact Disagreement Scorer. Over the next ten minutes or so I\'ll walk through the problem it goes after, how it works, how I tested it on the two drives from our course projects, and what I found, including where it fell short.' });
 
+  add({ part: 'Opening', kind: 'content', title: 'About Me', secs: 40,
+    html: `<div class="ab" style="left:90px;top:190px;width:480px;height:600px;background:#EDEAE4;border:2px solid #CFCFCF;box-shadow:0 6px 18px rgba(0,0,0,.10);overflow:hidden"><img src="portrait.jpg" alt="Capt Scott D. Russell, official U.S. Air Force portrait" style="width:480px;height:600px;object-fit:cover;display:block"></div>
+      <div class="ab" style="left:90px;top:808px;width:480px;font:700 30px/1.2 var(--body);color:#1A1A1A">Capt Scott D. Russell</div>
+      <div class="ab" style="left:90px;top:848px;width:480px;font:24px/1.3 var(--body);color:#555">U.S. Air Force cyber officer since 2019</div>
+      <div class="card" style="left:620px;top:190px;width:1210px;height:218px">
+        <div class="ab" style="left:36px;top:24px;font:700 22px/1 var(--body);letter-spacing:.06em;color:#A8434F">OPERATOR · 2019–2024</div>
+        <div class="ab" style="left:36px;top:58px;width:1140px;font:700 38px/1.2 var(--body);color:#1A1A1A">Offensive cyber operations</div>
+        <div class="ab" style="left:36px;top:110px;width:1140px;font:28px/1.35 var(--body);color:#555">367th Cyberspace Operations Squadron, supporting U.S. Cyber Command and the NSA. Employed non-kinetic cyber effects, resulting in 18 adversarial targets neutralized.</div></div>
+      <div class="card" style="left:620px;top:426px;width:1210px;height:218px">
+        <div class="ab" style="left:36px;top:24px;font:700 22px/1 var(--body);letter-spacing:.06em;color:#A8434F">INSTRUCTOR · 2024–NOW</div>
+        <div class="ab" style="left:36px;top:58px;width:1140px;font:700 38px/1.2 var(--body);color:#1A1A1A">Air Force ROTC Detachment 250, Iowa State</div>
+        <div class="ab" style="left:36px;top:110px;width:1140px;font:28px/1.35 var(--body);color:#555">Assistant Professor of Aerospace Studies and Operations Flight Commander; 1000+ contact hours teaching cadets.</div></div>
+      <div class="card" style="left:620px;top:662px;width:1210px;height:218px">
+        <div class="ab" style="left:36px;top:24px;font:700 22px/1 var(--body);letter-spacing:.06em;color:#A8434F">ACADEMICS</div>
+        <div class="ab" style="left:36px;top:58px;width:1140px;font:700 38px/1.2 var(--body);color:#1A1A1A">M.S. Cybersecurity, Iowa State University</div>
+        <div class="ab" style="left:36px;top:110px;width:1140px;font:28px/1.35 var(--body);color:#555">B.S. Computer Science (with honors), Oregon State University (2019) · GIAC Certified Forensic Analyst (GCFA) · CompTIA Security+, Network+, and PenTest+ certified.</div></div>`,
+    notes: 'Briefly, where I come from. I\'m a cyber officer, seven years in, and I started in computer science at Oregon State. Operationally, I was an offensive cyber operator with the 367th Cyberspace Operations Squadron in San Antonio, supporting U.S. Cyber Command and the NSA. For the last two years I\'ve taught on the Air Force ROTC cadre here at Iowa State, with over 1,000 contact hours teaching cadets, and done my master\'s in cybersecurity alongside it. Digital forensics ties right into that background, which is where this project comes from.' });
+
   add({ part: 'The Problem', kind: 'section', num: 1, title: 'The Problem', tag: 'Why a cover-up leaves records that disagree', secs: 6,
     notes: 'First, the problem.' });
 
