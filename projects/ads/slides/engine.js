@@ -68,13 +68,18 @@
     const W = 1776, H = 740;
     const s = { id, def, box: win, fr, vw: def.vw, vh: def.vh, cur: null, data: {} };
     s.fitScale = Math.min(W / def.vw, H / def.vh);
-    s.ready = new Promise((res) => {
-      fr.addEventListener('load', () => {
-        try { win.querySelector('.wait').remove(); } catch (e) { /* already gone */ }
-        if (def.onload) def.onload(s);
-        res(s);
-      }, { once: true });
-    });
+    const arm = () => {
+      s.ready = new Promise((res) => {
+        fr.addEventListener('load', () => {
+          try { win.querySelector('.wait').remove(); } catch (e) { /* already gone */ }
+          if (def.onload) def.onload(s);
+          res(s);
+        }, { once: true });
+      });
+    };
+    arm();
+    // start the page over (the analysis slide does this, so it always opens on a fresh drop zone)
+    s.reload = () => { s.data = {}; arm(); fr.src = def.src + (def.src.includes('?') ? '&' : '?') + 'r=' + Date.now(); };
     fr.addEventListener('error', () => { win.querySelector('.wait').textContent = 'The tool did not load.'; });
     try { fr.src = def.src; } catch (e) { /* file:// */ }
     if (location.protocol === 'file:') win.querySelector('.wait').innerHTML = 'The live tool needs the deck to be opened from the website<br>(captainrussell.github.io/Portfolio/projects/ads/slides/).';
@@ -136,8 +141,9 @@
     el.dispatchEvent(new E(type, { bubbles: true, cancelable: true, view: w }));
   }
   function showScreen(id) {
+    const was = id && screens[id] && screens[id].box.classList.contains('on');
     for (const k of Object.keys(screens)) screens[k].box.classList.toggle('on', k === id);
-    if (id) { const s = screen(id); s.box.classList.add('on'); return s; }
+    if (id) { const s = screen(id); if (!was) { s.hidePtr(); s.fit(true); } s.box.classList.add('on'); return s; }
     return null;
   }
   // screens load ahead of their slides, so the tool is ready when its slide comes up
@@ -168,7 +174,8 @@
     const band = document.createElement('div');
     band.className = 'sweep';
     band.setAttribute('aria-hidden', 'true');
-    band.innerHTML = '<i></i><b><span>FF D8 FF E0 · 4E 54 46 53 · 50 4B 03 04</span></b><i></i>';
+    const pt = parts[partOf(idx)];   // the band names the part you are entering
+    band.innerHTML = `<i></i><b><span>${pt.num ? `<em>${pt.num}</em>` : ''}${esc(pt.long)}</span></b><i></i>`;
     frame.parentNode.appendChild(band);
     const at = (k) => `translateX(${k * 135}%) skewX(-14deg)`;
     band.animate([{ transform: at(-dir), offset: 0, easing: 'cubic-bezier(.25, .7, .35, 1)' }, { transform: at(0), offset: 0.42 },
@@ -230,7 +237,7 @@
     partStrip(idx);
     stepsStrip = stepsOf(idx) > 1 ? makeStrip(frame, stepsOf(idx), 'steps') : null;
     const scr = showScreen(spec.screen || null);
-    if (spec.enter) { try { spec.enter(ctx(true)); } catch (e) { console.error(e); } }
+    if (spec.enter) { try { spec.enter(Object.assign(ctx(true), { mode })); } catch (e) { console.error(e); } }
     const target = mode === 'end' ? stepsOf(idx) - 1 : 0;
     // land on a step: earlier steps are applied at once, the last one plays
     const run = () => {
@@ -291,6 +298,7 @@
       ${row('B &middot; W', 'Black or white screen; any key returns')}
       ${row('I', 'Let the mouse use the tool on screen (for questions); I again to give the clicks back to the slides')}
       ${row('T', 'Notes along the bottom of this screen (rehearsal only)')}
+      ${row('E', 'Edit mode: click any text on a slide to change it')}
       ${row('H &middot; ?', 'This help')}
       </table><p>The tool slides run the real Artifact Disagreement Scorer pages. The analysis replays the tool's own recorded run on the Project 2 drive.</p>
       <p><a href="?script" target="_blank" rel="noopener">Open the printable script</a> &middot; Esc to close</p></div>`);
@@ -471,6 +479,10 @@
     $('script').innerHTML = h;
     $('script').querySelectorAll('section').forEach((x) => { x.style.gridTemplateColumns = '1fr'; });
   }
+
+  // for edit.js: which slide is up, and a way to redraw it
+  D.now = () => ({ idx, step, spec: slides[idx] });
+  D.redraw = () => show(idx, 'start');
 
   // ---------------------------------------------------------------- start
   fit();
