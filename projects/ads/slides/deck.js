@@ -135,7 +135,7 @@
   function camTop(s, el, pad) {
     if (!el) return;
     const r = s.rect(el), p = pad == null ? 20 : pad, w = r.w + 2 * p;
-    s.cam({ x: r.x - p, y: r.y - p, w, h: w * 740 / 1776 });
+    s.cam({ x: r.x - p, y: r.y - p, w, h: w * 880 / 1776 });
   }
   const threeQ = () => [...rep().querySelectorAll('#p-how button.acc-head')].filter((b) => /^\s*C[156] ·/.test(b.textContent));
   const howGrid = () => { const h = [...rep().querySelectorAll('#p-how h3, #p-how h2, #p-how .lab, #p-how b')].find((x) => /eight questions/i.test(x.textContent)); return (h && h.nextElementSibling) || h; };
@@ -260,11 +260,9 @@
       <div class="ti-who"><b>Capt Scott D. Russell, USAF</b><br>CYBSC 5360 Digital Forensics · Final presentation<br>M.S. Cybersecurity · Iowa State University</div>
       <div class="ab" style="left:1250px;top:170px;width:560px;height:520px">
         <div class="ab lab" style="left:0;top:0;width:520px">One file, four records</div>
-        ${[0, 1, 2, 3].map((i) => `<div class="ab" style="left:0;top:${60 + i * 108}px;width:520px;height:92px;border-radius:14px;background:#fff;border:3px solid ${i === 0 ? '#A8434F' : '#D9D9D9'};box-shadow:0 6px 18px rgba(0,0,0,.08)">
-          <div class="ab" style="left:20px;top:20px;color:${i === 0 ? '#A8434F' : '#2F3540'}">${ico(REC[i][0], 46, 'currentColor', 1.6)}</div>
-          <div class="ab" style="left:84px;top:12px;font:22px/1.2 var(--body);color:#555">${REC[i][1]}</div>
-          <div class="ab" style="left:84px;top:42px;font:700 29px/1.2 var(--body);color:${i === 0 ? '#A8434F' : '#1A1A1A'}">${i === 0 ? 'Created 1 Mar 2019' : 'Created 10 Oct 2026'}</div></div>`).join('')}
-        <div class="ab" style="left:0;top:500px;width:520px;font:700 24px/1.3 var(--body);color:#A8434F">The one you can see was changed. The others still agree.</div>
+        ${[0, 1, 2, 3].map((i) => `<div class="ab" style="left:0;top:${60 + i * 108}px;width:520px;height:92px;border-radius:14px;background:#fff;border:3px solid #D9D9D9;box-shadow:0 6px 18px rgba(0,0,0,.08)">
+          <div class="ab" style="left:22px;top:22px;color:#2F3540">${ico(REC[i][0], 46, 'currentColor', 1.6)}</div>
+          <div class="ab" style="left:90px;top:28px;font:700 30px/1.2 var(--body);color:#1A1A1A">${REC[i][1]}</div></div>`).join('')}
       </div>
       <div class="ab" style="left:1250px;top:770px;width:400px;text-align:right;font:700 22px/1.3 var(--body);color:#9C7400">Slides, tool and paper online</div>
       <div class="ab" style="left:1250px;top:802px;width:400px;text-align:right;font:26px/1.35 var(--body)"><a href="../" style="color:#1A1A1A">captainrussell.github.io/<br>Portfolio/projects/ads</a></div>
