@@ -235,7 +235,7 @@
       <div class="ab sub" style="left:108px;top:48px;width:520px">${w[2]}</div>
       <div class="ab verdict" style="left:640px;top:24px;width:190px" data-s="1">${w[5] ? '<span class="chip rose">something’s off</span>' : '<span class="chip line">looks normal</span>'}</div>
       <div class="ab" style="left:850px;top:14px;width:340px" data-s="2"><div style="height:30px;width:${bar}px;border-radius:6px;background:${w[5] ? '#A8434F' : '#B9BEC6'}"></div>
-        <div style="margin-top:6px;font:21px/1.2 var(--body);color:#555">weight ${w[4].toFixed(2)} · flags ${w[3]} file${w[3] === 1 ? '' : 's'}</div></div>
+        <div style="margin-top:6px;font:21px/1.2 var(--body);color:#555">flags ${w[3]} file${w[3] === 1 ? '' : 's'}</div></div>
     </div>`;
   };
 
@@ -259,9 +259,12 @@
       <div class="ti-sub">The Artifact Disagreement Scorer</div>
       <div class="ti-who"><b>Capt Scott D. Russell, USAF</b><br>CYBSC 5360 Digital Forensics · Final presentation<br>M.S. Cybersecurity · Iowa State University</div>
       <div class="ab" style="left:1250px;top:170px;width:560px;height:520px">
-        ${[0, 1, 2, 3, 4].map((i) => `<div class="ab" style="left:${i * 26}px;top:${i * 92}px;width:440px;height:76px;border-radius:14px;background:#fff;border:3px solid ${i === 2 ? '#A8434F' : '#D9D9D9'};box-shadow:0 6px 18px rgba(0,0,0,.08)">
-          <div class="ab" style="left:20px;top:14px;color:${i === 2 ? '#A8434F' : '#2F3540'}">${ico(REC[i][0], 44, 'currentColor', 1.6)}</div>
-          <div class="ab" style="left:80px;top:20px;font:700 28px/1.2 var(--body);color:${i === 2 ? '#A8434F' : '#1A1A1A'}">${i === 2 ? 'Created 1 Mar 2019' : 'Created 10 Oct 2026'}</div></div>`).join('')}
+        <div class="ab lab" style="left:0;top:0;width:520px">One file, four records</div>
+        ${[0, 1, 2, 3].map((i) => `<div class="ab" style="left:0;top:${60 + i * 108}px;width:520px;height:92px;border-radius:14px;background:#fff;border:3px solid ${i === 0 ? '#A8434F' : '#D9D9D9'};box-shadow:0 6px 18px rgba(0,0,0,.08)">
+          <div class="ab" style="left:20px;top:20px;color:${i === 0 ? '#A8434F' : '#2F3540'}">${ico(REC[i][0], 46, 'currentColor', 1.6)}</div>
+          <div class="ab" style="left:84px;top:12px;font:22px/1.2 var(--body);color:#555">${REC[i][1]}</div>
+          <div class="ab" style="left:84px;top:42px;font:700 29px/1.2 var(--body);color:${i === 0 ? '#A8434F' : '#1A1A1A'}">${i === 0 ? 'Created 1 Mar 2019' : 'Created 10 Oct 2026'}</div></div>`).join('')}
+        <div class="ab" style="left:0;top:500px;width:520px;font:700 24px/1.3 var(--body);color:#A8434F">The one you can see was changed. The others still agree.</div>
       </div>
       <div class="ab" style="left:1250px;top:770px;width:400px;text-align:right;font:700 22px/1.3 var(--body);color:#9C7400">Slides, tool and paper online</div>
       <div class="ab" style="left:1250px;top:802px;width:400px;text-align:right;font:26px/1.35 var(--body)"><a href="../" style="color:#1A1A1A">captainrussell.github.io/<br>Portfolio/projects/ads</a></div>
@@ -330,22 +333,23 @@
     notes: 'Here is how the tool works.' });
 
   add({ part: 'How It Works', kind: 'content', title: 'From a copy of a drive to a short list', secs: 30,
-    html: `${[['drive', 'Copy of a drive', 'opened read-only and fingerprinted'], ['file', 'Read every file', 'including inside ZIPs'], ['search', 'Ask two sets of questions', '8 for any drive, 11 date rules for Windows'], ['scale', 'Score and rank', 'rare clues count more'], ['talk', 'Explain each one', 'one plain sentence per flag']]
+    html: `${[['drive', 'Copy of a drive', 'opened read-only and fingerprinted'], ['file', 'Read every file', 'including inside ZIPs'], ['search', 'Ask two sets of questions', 'what it claims to be vs. what it holds'], ['scale', 'Score and rank', 'rare clues count more'], ['talk', 'Explain each one', 'one plain sentence per flag']]
       .map((n, i) => `<div class="ab ${i ? 'left' : ''}" style="left:${80 + i * 360}px;top:300px;width:300px;height:340px" data-s="${Math.max(0, i - 1)}">
         <div class="ab" style="left:60px;top:0;width:180px;height:180px;border-radius:50%;background:${i === 4 ? '#A8434F' : '#2F3540'};color:#fff;display:flex;align-items:center;justify-content:center">${ico(n[0], 90, 'currentColor', 1.5)}</div>
         <div class="ab" style="left:0;top:206px;width:300px;text-align:center;font:700 31px/1.15 var(--body)">${n[1]}</div>
         <div class="ab sub" style="left:0;top:286px;width:300px;text-align:center;font-size:24px">${n[2]}</div>
         ${i < 4 ? `<div class="ab" style="left:300px;top:72px;color:#B9BEC6">${ico('run', 44, 'currentColor', 1.6)}</div>` : ''}</div>`).join('')}
-      <div class="ab" style="left:80px;top:700px;width:1760px;text-align:center;font:26px/1.4 var(--body);color:#555" data-s="3">Runs from the command line, or as one web page that works offline. Python standard library only; both drive readers checked against The Sleuth Kit.</div>`,
+      <div class="ab" style="left:80px;top:700px;width:1760px;text-align:center;font:26px/1.4 var(--body);color:#555" data-s="3">Runs from the command line, or as one web page that works offline.</div>`,
     steps: [
-      cap('It starts from an exact copy of the drive', 'It never writes to the copy, and it fingerprints every input with SHA-256 so each result traces back to it.'),
-      cap('It reads every file and asks questions about each one', 'Eight first-look questions for any drive, plus eleven date rules when the drive is Windows-formatted.'),
+      cap('It starts from an exact copy of the drive', 'It never changes the copy, and it records a digital fingerprint so anyone can check later that they have the same one.'),
+      cap('It reads every file and asks questions about each one', 'Is it disguised? Is it locked? Does it stand out from its neighbors? On Windows drives it also compares the dates each record keeps.'),
       cap('Then it scores and ranks the files', 'A file rises only when several independent checks disagree about it, so noise in one record doesn’t put it at the top.'),
       cap('And every flag comes with a reason in plain English', 'Findings go to investigators, lawyers, commanders and juries, so anyone should be able to follow why a file was picked.'),
     ],
     notes: 'The tool opens an exact copy of a drive without changing it, reads every file, asks two sets of questions, and ranks the files by how many independent questions disagree about them. Every flag comes with a plain sentence. That matters in court: a jury has to understand a finding to weigh it. Let me show you the real thing.' });
 
   add({ part: 'How It Works', kind: 'content', title: 'Watch it read a real drive', secs: 60, screen: 'app', oneWay: true,
+    enter: (c) => { if (c.scr.data.started && c.mode !== 'end') c.scr.reload(); c.scr.hidePtr(); c.scr.fit(true); },   // forward: a fresh drop zone; back: keep the finished run
     steps: [
       cap('This is the tool itself, running in a web browser', 'The browser edition: drop a drive image on the page and it reads it on your own computer. Nothing is uploaded.', (c) => { c.scr.fit(); }),
       cap('I drop in the Project 2 drive…', 'This replays the tool’s own run on the drive, recorded on my PC. Everything you see is drawn by the tool.', (c) => { startRun(c.scr, c.fast); c.live(followRun); }),
@@ -356,7 +360,7 @@
     ],
     notes: 'This is the tool itself, the browser edition. I\'m dropping in the Project 2 drive. This replays the tool\'s own recorded run on my computer, a little faster than real time. It reads the boot sector, then every file. Each square is a slice of the disk lighting up as a file stored there is read. Then the eight questions, the ranking, a SHA-256 fingerprint of the whole drive, and the Windows date checks. The whole thing took about half a minute. Out of 4,818 files, 164 have a clue and 7 are marked look first.' });
 
-  add({ part: 'How It Works', kind: 'content', title: 'Before any file: what the drive says about itself', secs: 25, screen: 'app',
+  add({ part: 'How It Works', cut: true, kind: 'content', title: 'Before any file: what the drive says about itself', secs: 25, screen: 'app',
     steps: [
       cap('The first sector describes the drive', 'How big a sector is, how many there are, and where the file table sits. The tool decodes it field by field.', (c) => {
         repTab(c.scr, 'drive', c.fast, () => { const h = rq('#hexv'); c.scr.camEl(h && h.closest('.card'), 20, { max: 1.6 }); });
@@ -372,7 +376,7 @@
     ],
     notes: 'Before judging any file, the report shows what the drive says about itself. The boot sector says how the drive is laid out. When I point at Total sectors, its eight bytes light up, read in reverse order, and you get 2.5 million sectors, about 1.2 gigabytes. It\'s a quick way to confirm the tool read the drive correctly before trusting anything else.' });
 
-  add({ part: 'How It Works', kind: 'content', title: 'Eight first-look questions, for any drive', secs: 30, screen: 'app',
+  add({ part: 'How It Works', cut: true, kind: 'content', title: 'Eight first-look questions, for any drive', secs: 30, screen: 'app',
     steps: [
       cap('Each question compares what a file claims to be with what it holds', 'Many drives aren’t Windows system drives, like a USB stick, so these work on any drive. The numbers are how many Project 2 files each one flagged.', (c) => {
         c.scr.hidePtr();
@@ -384,7 +388,7 @@
     ],
     notes: 'The first set is eight first-look questions that work on any drive, even a USB stick. Each compares what a file claims to be with what it actually holds. Is it disguised? Is something hidden after its end? Is it locked? Is a password written down? Does it stand out from its neighbors? Do the folder\'s own guides never mention it? Is it an archive full of personal files? Was it changed at an unusual time?' });
 
-  add({ part: 'How It Works', kind: 'content', title: 'Eleven date rules for Windows drives', secs: 40,
+  add({ part: 'How It Works', cut: true, kind: 'content', title: 'Eleven date rules for Windows drives', secs: 40,
     html: `<div class="ab lab" style="left:90px;top:180px">Five records it compares</div>
       ${[['eye', 'Visible and protected dates', 'Master File Table'], ['book', 'Change journal', 'file system'], ['link', 'Shortcut files', 'File Explorer'], ['run', 'Prefetch files', 'Windows'], ['log', 'Event logs', 'Windows']]
         .map((r, i) => `<div class="ab" style="left:90px;top:${236 + i * 118}px;width:520px;height:100px;border-radius:16px;background:#F3F3F3" data-s="0">
@@ -412,16 +416,15 @@
         <div class="ab" style="left:150px;top:100px;font:700 42px/1.1 var(--mono)">attr.html</div>
         <div class="ab" style="left:36px;top:208px;width:430px;font:25px/1.35 var(--body);color:#cfd3da">Five checks could look at this file. Three of them say something is off.</div>
         <div class="ab" style="left:36px;top:330px;width:430px" data-s="3">
-          <div style="font:24px/1.3 var(--body);color:#cfd3da">weights that said “off”</div>
-          <div style="font:700 34px/1.3 var(--mono);color:#fff">16.18 ÷ 30.97</div>
+          <div style="font:24px/1.3 var(--body);color:#cfd3da">its score</div>
           <div style="margin-top:8px;font:700 64px/1 var(--head);color:#F1BE48">= 52<span style="font-size:34px;color:#cfd3da"> / 100</span></div></div></div>
       ${WIT.map(witRow).join('')}
-      <div class="ab" style="left:640px;top:800px;width:1200px;font:24px/1.3 var(--body);color:#555" data-s="2">Weight = ln(1 / share of files the check flags). The date rules that fired on almost every file (R6, R7) weigh about 0.01.</div>`,
+`,
     steps: [
       cap('Think of each check as a witness', 'The score is the share of witnesses that say something is wrong with the file. Checks that can’t run are left out, so a missing record neither helps nor hurts.'),
       cap('Three of the five say something is off', 'The name says web page but the first bytes say photo; it’s the only photo in its folder; and the folder’s pages name its neighbors but never it.'),
-      cap('Rare clues count more', 'A check that flags 125 files tells us little, so it counts for less. One that flags only 2 counts for a lot. For the date rules, records that are hard to fake count up to three times more.'),
-      cap('Weighted together: 52 out of 100', 'No machine learning: there was no labeled training data, and this way every point of a score traces back to a named check.'),
+      cap('Rare clues count more', 'A check that flags 125 files tells us little, so it counts for less. One that flags only 2 counts for a lot. The exact weighting is in the paper.'),
+      cap('Weighted together: 52 out of 100', 'Every point of a score traces back to a named check, so the result is easy to explain.'),
     ],
     notes: 'Scoring is simple on purpose. Think of each check as a witness: the score is the share of witnesses that say something is wrong. For this file, attr.html, five checks could run and three say something is off. Rare clues count more, so a check that flags 125 files counts for less than one that flags only two. Weighted together that gives 52 out of 100. I chose a weighted score over machine learning because there\'s no labeled training data and every point can be traced back to a named check.' });
 
@@ -498,7 +501,7 @@
         const k = find(d, /Did the tool point/, /decoys also listed/);
         if (k) c.scr.camEl(k, 20, { max: 1.8 }); else c.scr.fit();
       }),
-      cap('Each check alone, against all of them together', 'This time the narrowest single checks did better when you read only the top one to three files. Combining won only for the broad checks.', (c) => {
+      cap('Each check alone, against all of them together', 'This time the narrowest single checks did better at the very top of the list. Most misses were clues inside a file’s text, which the tool doesn’t read yet.', (c) => {
         const d = c.scr.doc(), t = d.querySelector('[data-tab="checks"]');
         const zoom = () => setTimeout(() => { const tb = d.querySelector('table'); c.scr.camEl(tb, 18, { max: 1.6 }); c.scr.hidePtr(); }, c.fast ? 0 : 500);
         if (t && !t.classList.contains('on')) { c.scr.fit(); setTimeout(() => c.scr.point(t, { click: true, fast: c.fast }).then(zoom), c.fast ? 0 : 400); } else zoom();
@@ -506,7 +509,7 @@
     ],
     notes: 'Project 2 is the real test, with the questions locked. Out of 4,818 files, the tool found 7 of the 16 evidence files, 5 of them in its top ten. That\'s less than half, short of my first success criterion. And this time, the narrowest single checks did better when you only read the top one to three files.' });
 
-  add({ part: 'Testing', kind: 'content', title: 'Every miss has a clear reason', secs: 25,
+  add({ part: 'Testing', cut: true, kind: 'content', title: 'Every miss has a clear reason', secs: 25,
     html: `${[['page', 'Text inside a file', ['A name on page 7 of a PDF', 'An email’s hidden header', 'A Word document’s “last saved by”'], 'The tool doesn’t read page text or document properties yet.'],
       ['key', 'A password written another way', ['“pswd =” in a web page', 'A password planted in a fake system file'], 'The password question looks for wording like “the password is.”'],
       ['photo', 'Files that look ordinary', ['Two photos with normal names in normal places', 'A browser cookies file', 'A locked ZIP with a .gz name'], 'Nothing about them disagreed, so no check fired.']]
@@ -522,7 +525,7 @@
     ],
     notes: 'Every one of the nine misses has a clear reason. Three were text inside a file, like a name on page 7 of a PDF or a Word document\'s last-saved-by field. Two were passwords written another way, like pswd equals. And four just looked ordinary. None of these is something the tool reads yet, which tells me where to go next.' });
 
-  add({ part: 'Testing', kind: 'content', title: 'The date rules found something else', secs: 40, screen: 'app',
+  add({ part: 'Testing', cut: true, kind: 'content', title: 'The date rules found something else', secs: 40, screen: 'app',
     steps: [
       cap('A pattern across the whole drive', 'On almost every file, the visible date is older than the protected copy (R6) and set to a round number of seconds (R7).', (c) => {
         const s = c.scr;
@@ -585,5 +588,5 @@
       <div class="ab" style="left:1350px;top:720px;width:400px;text-align:center;font:700 24px/1.3 var(--body);color:#9C7400">Scan for the tool and paper</div>`,
     notes: 'That\'s my project. The tool, the paper and these slides are all on my portfolio if you want to try it yourself. I\'m happy to take questions.' });
 
-  window.DECK = { slides: S, screens: SCREENS };
+  window.DECK = { slides: S.filter((x) => !x.cut), screens: SCREENS };   // slides marked cut stay here, out of the talk
 })();

@@ -13,7 +13,8 @@
   .sweep { position: absolute; top: -12%; bottom: -12%; left: -20%; width: 140%; z-index: 20; display: flex; pointer-events: none; will-change: transform; }
   .sweep i { flex: 0 0 34px; background: #F1BE48; }
   .sweep b { flex: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #2F3540; }
-  .sweep b span { transform: skewX(14deg); font: 700 11vh/1 Consolas, "Courier New", monospace; letter-spacing: .12em; color: rgba(255, 255, 255, .16); white-space: nowrap; }
+  .sweep b span { transform: skewX(14deg); font: 700 10vh/1 var(--head); color: #fff; white-space: nowrap; display: flex; align-items: center; gap: .45em; }
+  .sweep b span em { font-style: normal; color: #F1BE48; }
   #frame sup, #frame sub, .ghost sup, .ghost sub { position: relative; vertical-align: baseline; }
   #frame sup, .ghost sup { top: -0.55em; } #frame sub, .ghost sub { top: 0.25em; }
   /* nothing on screen takes a text cursor or a highlight (caret browsing, F7, would draw one) */
