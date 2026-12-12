@@ -1,1 +1,20 @@
-{}
+{
+ "slide:Cross-Checking Windows Artifacts to Detect Anti-Forensic Tampering": {
+  "One file, four records": "Four different Data Records"
+ },
+ "slide:Hiding evidence takes a few seconds": {
+  "Hiding evidence takes a few seconds": "Hiding Evidence"
+ },
+ "slide:But Windows writes the same facts down more than once": {
+  "But Windows writes the same facts down more than once": "Windows Keeps Many Records of a Single Action"
+ },
+ "slide:What already exists, and what is missing": {
+  "What already exists, and what is missing": "What tools already exist"
+ },
+ "slide:From a copy of a drive to a short list": {
+  "From a copy of a drive to a short list": "Artifact Disagreement Scorer: 5 Steps"
+ },
+ "slide:Watch it read a real drive": {
+  "Watch it read a real drive": "Artifact Disagreement Scorer - Walkthrough"
+ }
+}
