@@ -65,7 +65,7 @@
     fr.setAttribute('tabindex', '-1');
     win.prepend(fr);
     layer.appendChild(win);
-    const W = 1776, H = 740;
+    const W = 1776, H = 880;
     const s = { id, def, box: win, fr, vw: def.vw, vh: def.vh, cur: null, data: {} };
     s.fitScale = Math.min(W / def.vw, H / def.vh);
     const arm = () => {
@@ -187,9 +187,9 @@
     frame.className = spec.kind === 'content' ? '' : 'paper';
     let h = '';
     if (spec.kind === 'content') h += `<div class="t-title">${spec.title}</div>`;
-    if (spec.kind === 'section') h += `<div class="sec-num">${spec.num}</div><div class="sec-title">${spec.title}</div><div class="sec-tag">${spec.tag || ''}</div>${spec.line ? `<div class="sec-line">${spec.line}</div>` : ''}`;
+    if (spec.kind === 'section') h += `<div class="sec-num">${spec.num}</div><div class="sec-title">${spec.title}</div>${spec.line ? `<div class="sec-line">${spec.line}</div>` : ''}`;
     h += spec.html || '';
-    if (spec.kind === 'content') h += '<div class="cap"><div class="ch"></div><div class="cb"></div></div>';
+    // no caption band on the slides (Captain Russell, 12 Dec 2026: the captions are his talking points; they show in the speaker view)
     frame.insertAdjacentHTML('beforeend', h);
   }
   function setCap(k, instant) {
@@ -457,7 +457,7 @@
     const d = spk.document, s = slides[idx], st = (s.steps || [])[step];
     d.getElementById('pos').textContent = `Slide ${idx + 1} of ${slides.length}: ${strip(s.title)}`;
     d.getElementById('stp').textContent = stepsOf(idx) > 1 ? `click ${step + 1} of ${stepsOf(idx)}` : '';
-    d.getElementById('cap').textContent = st && st.cap ? strip(st.cap[0]) : '';
+    d.getElementById('cap').innerHTML = st && st.cap ? esc(strip(st.cap[0])) + (st.cap[1] ? `<div style="font-weight:400;color:#ececee;margin-top:6px">${esc(strip(st.cap[1]))}</div>` : '') : '';
     d.getElementById('notes').textContent = s.notes || '';
     d.getElementById('nx').textContent = idx < slides.length - 1 ? `Next: ${strip(slides[idx + 1].title)}` : 'Last slide';
     d.getElementById('plan').textContent = `plan: end this slide by ${mmss(planTo[idx])}`;
@@ -472,7 +472,7 @@
     let t = 0;
     slides.forEach((s, i) => {
       t += s.secs || 0;
-      const caps = (s.steps || []).filter((x) => x.cap).map((x, k) => `${k + 1}. ${strip(x.cap[0])}`).join('\n');
+      const caps = (s.steps || []).filter((x) => x.cap).map((x, k) => `${k + 1}. ${strip(x.cap[0])}${x.cap[1] ? ': ' + strip(x.cap[1]) : ''}`).join('\n');
       h += `<section><h2>${i + 1}. ${esc(strip(s.title))}</h2><div class="cue">${s.part} &middot; ${s.secs || 0} s &middot; end by ${mmss(t)}${stepsOf(i) > 1 ? ` &middot; ${stepsOf(i)} clicks` : ''}</div>` +
         `<div class="say">${esc(s.notes || '')}${caps ? '\n\nClicks:\n' + esc(caps) : ''}</div></section>`;
     });
