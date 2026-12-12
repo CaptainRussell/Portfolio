@@ -106,14 +106,19 @@
       return { x, y, w: r.width, h: r.height };
     };
     s.camEl = (el, pad, opts) => {
-      if (!el) return;
+      if (!el) return false;
       opts = opts || {};
       const r = s.rect(el), p = pad == null ? 24 : pad;
+      if (r.w < 4 || r.h < 4) return false;   // not drawn yet: keep the camera where it is
       let box = { x: r.x - p, y: r.y - p, w: r.w + 2 * p, h: r.h + 2 * p };
       const maxK = opts.max || 2.2, minW = W / maxK, minH = H / maxK;
       if (box.w < minW) { box.x -= (minW - box.w) / 2; box.w = minW; }
       if (box.h < minH) { box.y -= (minH - box.h) / 2; box.h = minH; }
+      // never frame past the page's edges (the window would show empty space)
+      if (box.w <= def.vw) box.x = Math.max(0, Math.min(box.x, def.vw - box.w));
+      if (box.h <= def.vh) box.y = Math.max(0, Math.min(box.y, def.vh - box.h));
       s.cam(box);
+      return true;
     };
     // the pointer: glides to an element, then clicks it if asked
     const ptr = win.querySelector('.ptr');

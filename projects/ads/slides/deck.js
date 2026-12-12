@@ -177,10 +177,10 @@
     if (!ph) { const on = s.doc().querySelector('#steps .step.on'); ph = on ? on.dataset.s : 'open'; }
     if (ph === 'report') ph = 'done';
     if (s.data.ph === ph) return;
-    s.data.ph = ph;
     const p = PHASES[ph] || PHASES.open;
+    if (p[2]) { const el = s.doc().querySelector(p[2]); if (!s.camEl(el, 30, { max: 1.6 })) return; } else s.fit();   // try again on the next tick until the card is drawn
+    s.data.ph = ph;
     c.cap(p[0], p[1]);
-    if (p[2]) { const el = s.doc().querySelector(p[2]); if (el) s.camEl(el, 30, { max: 1.6 }); } else s.fit();
   }
 
   // ------------------------------------------------------------------ slide pieces
