@@ -166,6 +166,34 @@
     return el;
   }
   function paintStrip(el, s) { if (el) el.querySelectorAll('b').forEach((b, k) => { b.style.width = k <= s ? '100%' : '0'; }); }
+  // the playing step fills as it plays (like the cipher deck): a quick reveal fills in 0.6 s; a step with dur fills
+  // toward the end over that time and finishes when the slide calls c.done(); a manual step is filled by c.progress(f)
+  let fillSeg = null;
+  function stepFill(k, fast) {
+    fillSeg = null;
+    if (!stepsStrip) return;
+    const bs = [...stepsStrip.querySelectorAll('b')];
+    bs.forEach((b, i) => { b.style.transition = 'none'; b.style.width = i < k ? '100%' : '0'; });
+    const b = bs[k];
+    if (!b) return;
+    const st = (slides[idx].steps || [])[k] || {};
+    fillSeg = { b, idx, k, done: false };
+    if (fast) { b.style.width = '100%'; fillSeg.done = true; return; }
+    void b.offsetWidth;
+    if (st.manual) return;
+    b.style.transition = `width ${st.dur || 600}ms ${st.dur ? 'cubic-bezier(.2,.6,.4,1)' : 'linear'}`;
+    b.style.width = st.dur ? '92%' : '100%';
+    if (!st.dur) fillSeg.done = true;
+  }
+  function fillTo(i, k, f) {
+    const g = fillSeg;
+    if (!g || g.done || g.idx !== i || g.k !== k) return;
+    f = Math.max(0, Math.min(1, f));
+    if (f < 1 && parseFloat(g.b.style.width) >= f * 100) return;   // never runs backward
+    g.b.style.transition = `width ${f >= 1 ? 300 : 260}ms linear`;
+    g.b.style.width = f * 100 + '%';
+    if (f >= 1) g.done = true;
+  }
   function partStrip(i) {
     const p = parts[partOf(i)], el = makeStrip(frame, p.slides.length, 'part');
     el.querySelectorAll('i').forEach((seg, k) => seg.classList.toggle('anim', stepsOf(p.slides[k]) > 1));
@@ -214,16 +242,16 @@
     setTimeout(() => { ch.innerHTML = head; cap.querySelector('.cb').innerHTML = text; cap.classList.remove('swap'); }, 260);
   }
   function ctx(fast) {
-    const spec = slides[idx];
+    const spec = slides[idx], i0 = idx, k0 = step;
     return { fast, frame, step, scr: spec.screen ? screen(spec.screen) : null, cap: liveCap, $: (sel) => frame.querySelector(sel), $$: (sel) => [...frame.querySelectorAll(sel)],
-      live: (fn) => { live = fn; } };
+      live: (fn) => { live = fn; }, progress: (f) => fillTo(i0, k0, f), done: () => fillTo(i0, k0, 1) };
   }
   function applyStep(k, fast) {
     step = k;
     frame.querySelectorAll('[data-s]').forEach((el) => el.classList.toggle('on', +el.dataset.s <= k));
     frame.querySelectorAll('[data-hide]').forEach((el) => el.classList.toggle('off', +el.dataset.hide <= k));
     setCap(k, fast);
-    paintStrip(stepsStrip, k);
+    stepFill(k, fast || calm.matches);
     const st = (slides[idx].steps || [])[k];
     if (st && st.go) { try { st.go(ctx(fast)); } catch (e) { console.error(e); } }
     sync();

@@ -87,6 +87,7 @@
       const ev = new w.Event('drop', { bubbles: true, cancelable: true });
       Object.defineProperty(ev, 'dataTransfer', { value: { files: [{ name: '26Fall_Project2.img', size: 1299558400 }] } });
       zone.dispatchEvent(ev);
+      s.data.t0 = performance.now();
       s.hidePtr();
     };
     if (fast) go(); else s.point(zone, { fx: 0.5, fy: 0.45 }).then(go);
@@ -170,9 +171,11 @@
     dates: ['Last, the Windows date checks', 'This drive is Windows-formatted, so the tool also compares the dates Windows keeps in different places.', '#card-dates'],
     done: ['About half a minute on my PC, start to finish', '4,818 files checked, 164 with at least one clue, and 7 marked “look first.” (Replayed here a little faster.)', null],
   };
+  const RUN_MS = () => when(window.ADS_REPLAY.L.reduce((a, m) => Math.max(a, m._t || 0), 0));
   function followRun(c) {
     const s = c.scr;
     if (!s || !s.data.started) return;
+    if (done(s)) c.done(); else if (s.data.t0) c.progress(0.04 + 0.95 * (performance.now() - s.data.t0) / RUN_MS());
     let ph = done(s) ? 'done' : null;
     if (!ph) { const on = s.doc().querySelector('#steps .step.on'); ph = on ? on.dataset.s : 'open'; }
     if (ph === 'report') ph = 'done';
@@ -184,7 +187,7 @@
   }
 
   // ------------------------------------------------------------------ slide pieces
-  const cap = (h, b, go) => ({ cap: [h, b], go });
+  const cap = (h, b, go, o) => Object.assign({ cap: [h, b], go }, o);   // o: { dur } or { manual } for the step progress strip
   const box = (x, y, w, h, inner, attrs) => `<div class="ab" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" ${attrs || ''}>${inner}</div>`;
 
   // slide 3: three ways to hide
@@ -362,11 +365,11 @@
     enter: (c) => { if (c.scr.data.started && c.mode !== 'end') c.scr.reload(); c.scr.hidePtr(); c.scr.fit(true); },   // forward: a fresh drop zone; back: keep the finished run
     steps: [
       cap('This is the tool itself, running in a web browser', 'The browser edition: drop a drive image on the page and it reads it on your own computer. Nothing is uploaded.', (c) => { c.scr.fit(); }),
-      cap('I drop in the Project 2 drive…', 'This replays the tool’s own run on the drive, recorded on my PC. Everything you see is drawn by the tool.', (c) => { startRun(c.scr, c.fast); c.live(followRun); }),
+      cap('I drop in the Project 2 drive…', 'This replays the tool’s own run on the drive, recorded on my PC. Everything you see is drawn by the tool.', (c) => { startRun(c.scr, c.fast); c.live(followRun); }, { manual: true }),
       cap('From the whole drive down to a short list', '5,607 entries on the drive, 4,818 files examined after clutter is set aside, 164 with a clue, and 7 to look at first.', (c) => {
         c.live(null);
-        openReport(c.scr, c.fast, () => { const k = [...rep().querySelectorAll('.card')].find((x) => /whole drive to short list/i.test(x.textContent)); c.scr.camEl(k, 24, { max: 1.7 }); });
-      }),
+        openReport(c.scr, c.fast, () => { const k = [...rep().querySelectorAll('.card')].find((x) => /whole drive to short list/i.test(x.textContent)); c.scr.camEl(k, 24, { max: 1.7 }); c.done(); });
+      }, { dur: 2500 }),
     ],
     notes: 'This is the tool itself, the browser edition. I\'m dropping in the Project 2 drive. This replays the tool\'s own recorded run on my computer, a little faster than real time. It reads the boot sector, then every file. Each square is a slice of the disk lighting up as a file stored there is read. Then the eight questions, the ranking, a SHA-256 fingerprint of the whole drive, and the Windows date checks. The whole thing took about half a minute. Out of 4,818 files, 164 have a clue and 7 are marked look first.' });
 
@@ -438,19 +441,19 @@
     steps: [
       cap('The leads, ranked by how strongly the clues agree', 'Each row shows the score, the checks that fired, and a level: look first, worth a look, or minor.', (c) => {
         c.scr.hidePtr();
-        repTab(c.scr, 'leads', c.fast, () => { const l = rq('#p-leads .acc-item'); camTop(c.scr, l && l.parentElement, 14); });
-      }),
+        repTab(c.scr, 'leads', c.fast, () => { const l = rq('#p-leads .acc-item'); camTop(c.scr, l && l.parentElement, 14); c.done(); });
+      }, { dur: 2500 }),
       cap('Open one and it tells you why, in plain sentences', 'Each line is a sentence an examiner can repeat in a report, with the evidence printed under it: here, the bytes FF D8 FF that mark a photo.', (c) => {
         repTab(c.scr, 'leads', true, () => {
           const it = rq('#p-leads .acc-item[data-path$="attr.html"]');
           if (!it) return;
           const head = it.querySelector('.acc-head');
-          const open = () => { setTimeout(() => { c.scr.camEl(it, 12, { max: 1.5 }); c.scr.hidePtr(); }, c.fast ? 0 : 500); };
+          const open = () => { setTimeout(() => { c.scr.camEl(it, 12, { max: 1.5 }); c.scr.hidePtr(); c.done(); }, c.fast ? 0 : 500); };
           if (it.classList.contains('open') || head.getAttribute('aria-expanded') === 'true') { open(); return; }
           camTop(c.scr, it.parentElement, 14);
           setTimeout(() => c.scr.point(head, { click: true, fx: 0.35, fast: c.fast }).then(open), c.fast ? 0 : 700);
         });
-      }),
+      }, { dur: 2200 }),
     ],
     notes: 'Opening a lead shows why it was picked. For attr.html, three independent questions agree: its name says web page but its first bytes say photo, it\'s the only photo in its folder, and the folder\'s pages name its neighbors but never it. Each line is something an examiner can repeat and defend.' });
 
@@ -506,9 +509,9 @@
       }),
       cap('Each check alone, against all of them together', 'This time the narrowest single checks did better at the very top of the list. Most misses were clues inside a file’s text, which the tool doesn’t read yet.', (c) => {
         const d = c.scr.doc(), t = d.querySelector('[data-tab="checks"]');
-        const zoom = () => setTimeout(() => { const tb = d.querySelector('table'); c.scr.camEl(tb, 18, { max: 1.6 }); c.scr.hidePtr(); }, c.fast ? 0 : 500);
+        const zoom = () => setTimeout(() => { const tb = d.querySelector('table'); c.scr.camEl(tb, 18, { max: 1.6 }); c.scr.hidePtr(); c.done(); }, c.fast ? 0 : 500);
         if (t && !t.classList.contains('on')) { c.scr.fit(); setTimeout(() => c.scr.point(t, { click: true, fast: c.fast }).then(zoom), c.fast ? 0 : 400); } else zoom();
-      }),
+      }, { dur: 1800 }),
     ],
     notes: 'Project 2 is the real test, with the questions locked. Out of 4,818 files, the tool found 7 of the 16 evidence files, 5 of them in its top ten. That\'s less than half, short of my first success criterion. And this time, the narrowest single checks did better when you only read the top one to three files.' });
 
