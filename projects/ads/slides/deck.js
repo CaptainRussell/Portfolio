@@ -221,23 +221,17 @@
 
   // slide 13: witnesses
   const WIT = [
-    ['C1', 'Disguised file', 'name says web page, first bytes say photo', 2, 7.56, 1],
-    ['C4', 'Password written down', 'no “the password is …” inside', 2, 7.56, 0],
-    ['C5', 'Stands out from its neighbors', 'the only photo in a folder of web pages', 33, 4.97, 1],
-    ['C6', 'Never mentioned', 'the folder’s pages name its neighbors, never it', 125, 3.65, 1],
-    ['F1', 'Changed at an unusual time', 'same time as the bulk copy around it', 3, 7.23, 0],
+    ['C1', 'Disguised', 1],
+    ['C4', 'Password written down', 0],
+    ['C5', 'Odd one out in its folder', 1],
+    ['C6', 'Never mentioned', 1],
+    ['F1', 'Changed at an unusual time', 0],
   ];
-  const witRow = (w, i) => {
-    const y = 210 + i * 116, bar = Math.round(w[4] / 7.56 * 330);
-    return `<div class="ab wit ${w[5] ? 'hit' : 'ok'}" style="left:640px;top:${y}px;width:1200px;height:100px">
-      <div class="ab" style="left:0;top:8px;width:84px;height:84px;border-radius:14px;background:#2F3540;color:#F1BE48;font:700 32px/84px var(--body);text-align:center">${w[0]}</div>
-      <div class="ab" style="left:108px;top:8px;width:520px;font:700 29px/1.15 var(--body)">${w[1]}</div>
-      <div class="ab sub" style="left:108px;top:48px;width:520px">${w[2]}</div>
-      <div class="ab verdict" style="left:640px;top:24px;width:190px" data-s="1">${w[5] ? '<span class="chip rose">something’s off</span>' : '<span class="chip line">looks normal</span>'}</div>
-      <div class="ab" style="left:850px;top:14px;width:340px" data-s="2"><div style="height:30px;width:${bar}px;border-radius:6px;background:${w[5] ? '#A8434F' : '#B9BEC6'}"></div>
-        <div style="margin-top:6px;font:21px/1.2 var(--body);color:#555">flags ${w[3]} file${w[3] === 1 ? '' : 's'}</div></div>
+  const witRow = (w, i) => `<div class="ab" style="left:760px;top:${190 + i * 128}px;width:1000px;height:104px" data-s="0">
+      <div class="ab" style="left:0;top:10px;width:84px;height:84px;border-radius:14px;background:#2F3540;color:#F1BE48;font:700 32px/84px var(--body);text-align:center">${w[0]}</div>
+      <div class="ab" style="left:112px;top:30px;width:520px;font:700 34px/1.2 var(--body)">${w[1]}</div>
+      <div class="ab" style="left:700px;top:30px" data-s="1">${w[2] ? '<span class="chip rose" style="font-size:26px">something’s off</span>' : '<span class="chip line" style="font-size:26px">looks normal</span>'}</div>
     </div>`;
-  };
 
   // slide 17: Project 1's ranked list (from proof.csv: evidence at 2, 3, 4, 5, 6, 8, 16; decoys at 1 and 7)
   const P1 = { 1: 'd', 2: 'e', 3: 'e', 4: 'e', 5: 'e', 6: 'e', 7: 'd', 8: 'e', 16: 'e' };
@@ -407,24 +401,20 @@
     ],
     notes: 'For Windows drives there is a second set: eleven date rules that compare five records. Each rule answers consistent, violated, or can\'t check. Two rules are new. The change journal\'s file-created entry isn\'t touched when someone later rewrites the date, so a journal entry well after the claimed creation date is strong evidence of back-dating. And every shortcut keeps a copy of its target\'s creation date. On top of that, five warnings treat a missing or cleared record as a clue.' });
 
-  add({ part: 'How It Works', kind: 'content', title: 'Scoring: every check is a witness', secs: 50,
-    html: `<div class="ab" style="left:80px;top:200px;width:500px;height:520px;border-radius:22px;background:#2F3540;color:#fff">
-        <div class="ab" style="left:36px;top:36px;font:700 22px/1.2 var(--body);letter-spacing:.08em;color:#F1BE48">ONE FILE ON PROJECT 2</div>
-        <div class="ab" style="left:36px;top:84px;color:#fff">${ico('web', 90, 'currentColor', 1.5)}</div>
-        <div class="ab" style="left:150px;top:100px;font:700 42px/1.1 var(--mono)">attr.html</div>
-        <div class="ab" style="left:36px;top:208px;width:430px;font:25px/1.35 var(--body);color:#cfd3da">Five checks could look at this file. Three of them say something is off.</div>
-        <div class="ab" style="left:36px;top:330px;width:430px" data-s="3">
-          <div style="font:24px/1.3 var(--body);color:#cfd3da">its score</div>
-          <div style="margin-top:8px;font:700 64px/1 var(--head);color:#F1BE48">= 52<span style="font-size:34px;color:#cfd3da"> / 100</span></div></div></div>
-      ${WIT.map(witRow).join('')}
-`,
+  add({ part: 'How It Works', kind: 'content', title: 'Scoring: every check is a witness', secs: 45,
+    html: `<div class="ab" style="left:90px;top:200px;width:560px;height:600px;border-radius:22px;background:#2F3540;color:#fff">
+        <div class="ab" style="left:60px;top:70px;color:#fff">${ico('web', 110, 'currentColor', 1.4)}</div>
+        <div class="ab" style="left:200px;top:100px;font:700 46px/1.1 var(--mono)">attr.html</div>
+        <div class="ab" style="left:60px;top:300px;width:440px" data-s="2">
+          <div style="font:700 150px/1 var(--head);color:#F1BE48">52</div>
+          <div style="font:30px/1.3 var(--body);color:#cfd3da">out of 100</div></div></div>
+      ${WIT.map(witRow).join('')}`,
     steps: [
-      cap('Think of each check as a witness', 'The score is the share of witnesses that say something is wrong with the file. Checks that can’t run are left out, so a missing record neither helps nor hurts.'),
-      cap('Three of the five say something is off', 'The name says web page but the first bytes say photo; it’s the only photo in its folder; and the folder’s pages name its neighbors but never it.'),
-      cap('Rare clues count more', 'A check that flags 125 files tells us little, so it counts for less. One that flags only 2 counts for a lot. The exact weighting is in the paper.'),
-      cap('Weighted together: 52 out of 100', 'Every point of a score traces back to a named check, so the result is easy to explain.'),
+      cap('Think of each check as a witness', 'Five checks could look at attr.html, a file on the Project 2 drive. The score is how many of them say something is wrong.'),
+      cap('Three of the five say something is off', 'Its name says web page but it’s really a photo, it’s the only photo in its folder, and the folder’s pages never mention it.'),
+      cap('Together: 52 out of 100', 'Rare clues count more than common ones, so a check that flags only two files outweighs one that flags a hundred. The exact weighting is in the paper.'),
     ],
-    notes: 'Scoring is simple on purpose. Think of each check as a witness: the score is the share of witnesses that say something is wrong. For this file, attr.html, five checks could run and three say something is off. Rare clues count more, so a check that flags 125 files counts for less than one that flags only two. Weighted together that gives 52 out of 100. I chose a weighted score over machine learning because there\'s no labeled training data and every point can be traced back to a named check.' });
+    notes: 'Scoring is simple on purpose. Every check is a witness, and the score is how many of them say something is wrong, with rare clues counting more. For attr.html, three of five say something is off, which comes out to 52 out of 100. Every point traces back to a named check.' });
 
   add({ part: 'How It Works', kind: 'content', title: 'Every flag comes with a reason', secs: 35, screen: 'app',
     steps: [
@@ -449,41 +439,38 @@
   add({ part: 'Testing', kind: 'section', num: 3, title: 'How I Tested It', tag: 'Two course drives, my own answer keys, and checks locked in advance', secs: 6,
     notes: 'Next, how I tested it.' });
 
-  add({ part: 'Testing', kind: 'content', title: 'Two drives I had already worked by hand', secs: 40,
-    html: `${[['Project 1', 'External drive (FAT16, like a USB stick)', '2,246 files', 'Examined by hand in EnCase', '7 evidence files, 2 decoys', 'development'], ['Project 2', 'Windows-formatted drive of copied Linux files', '4,818 files', 'Examined by hand in FTK', '16 evidence files, 3 decoys', 'held-out test']]
-      .map((d, i) => `<div class="card" style="left:${90 + i * 600}px;top:180px;width:560px;height:440px" data-s="0">
-        <div class="ab" style="left:36px;top:32px;color:#2F3540">${ico('drive', 64, 'currentColor', 1.5)}</div>
-        <div class="ab" style="left:120px;top:36px;font:700 40px/1.1 var(--head);color:#2F3540">${d[0]}</div>
-        <div class="ab" style="left:36px;top:124px;width:490px;font:26px/1.35 var(--body)">${d[1]}<br><b>${d[2]}</b></div>
-        <div class="ab" style="left:36px;top:250px;width:490px;font:26px/1.35 var(--body)">${d[3]}<br><b>${d[4]}</b></div>
-        <div class="ab" style="left:36px;top:370px"><span class="chip ${i ? 'rose' : 'line'}" data-s="${i ? 2 : 1}">${d[5]}</span></div></div>`).join('')}
-      <div class="ab" style="left:1300px;top:180px;width:540px;height:700px">
-        <div class="ab lab" style="left:0;top:0" data-s="1">Locking the checks</div>
-        ${[['Examined Project 1 by hand', 'Project 1 assignment'], ['Wrote the eight questions', 'using Project 1'], ['Locked them; a test fails if they change', '20 Oct 2026'], ['Then examined Project 2 by hand', 'Project 2 assignment'], ['Ran the tool on Project 2', 'the held-out test']]
-          .map((t, k) => `<div class="ab" style="left:0;top:${60 + k * 112}px;width:540px;height:96px" data-s="${k < 2 ? 1 : 2}">
-            <div class="ab" style="left:0;top:22px;width:52px;height:52px;border-radius:50%;background:${k === 2 ? '#A8434F' : '#2F3540'};color:#fff;font:700 24px/52px var(--body);text-align:center">${k + 1}</div>
-            ${k < 4 ? '<div class="ab" style="left:24px;top:78px;width:4px;height:40px;background:#C6C6C6"></div>' : ''}
-            <div class="ab" style="left:76px;top:14px;width:460px;font:700 27px/1.2 var(--body)">${t[0]}</div>
-            <div class="ab sub" style="left:76px;top:52px">${t[1]}</div></div>`).join('')}</div>
-      <div class="ab" style="left:90px;top:660px;width:1160px;font:26px/1.4 var(--body);color:#333" data-s="3">The answer key for each drive is my own work from the course assignments: the files that answered a case question, and the files planted to mislead. A file the tool lists that isn’t in the key isn’t necessarily a false alarm.</div>`,
+  add({ part: 'Testing', kind: 'content', title: 'Two drives I had already worked by hand', secs: 35,
+    html: `${[['Project 1', 'USB-style drive', '2,246 files', '7 evidence files', 'development', 'line', 0], ['Project 2', 'Windows drive', '4,818 files', '16 evidence files', 'real test', 'rose', 2]]
+      .map((d, i) => `<div class="card" style="left:${90 + i * 560}px;top:220px;width:520px;height:520px" data-s="0">
+        <div class="ab" style="left:40px;top:44px;color:#2F3540">${ico('drive', 90, 'currentColor', 1.4)}</div>
+        <div class="ab" style="left:40px;top:160px;font:700 48px/1.1 var(--head);color:#2F3540">${d[0]}</div>
+        <div class="ab sub" style="left:40px;top:222px;font-size:28px">${d[1]}</div>
+        <div class="ab" style="left:40px;top:290px;font:700 34px/1.5 var(--body)">${d[2]}<br>${d[3]}</div>
+        <div class="ab" style="left:40px;top:430px" data-s="${d[6] || 1}"><span class="chip ${d[5]}" style="font-size:26px">${d[4]}</span></div></div>`).join('')}
+      <div class="ab" style="left:1250px;top:220px;width:600px;height:560px">
+        ${[['Built the checks on Project 1', 1, '#2F3540'], ['Locked them on 20 Oct', 2, '#A8434F'], ['Tested on Project 2', 2, '#2F3540']]
+          .map((t, k) => `<div class="ab" style="left:0;top:${30 + k * 170}px;width:600px;height:120px" data-s="${t[1]}">
+            <div class="ab" style="left:0;top:20px;width:76px;height:76px;border-radius:50%;background:${t[2]};color:#fff;font:700 34px/76px var(--body);text-align:center">${k + 1}</div>
+            ${k < 2 ? '<div class="ab" style="left:36px;top:100px;width:4px;height:90px;background:#C6C6C6"></div>' : ''}
+            <div class="ab" style="left:110px;top:36px;width:480px;font:700 34px/1.2 var(--body)">${t[0]}</div></div>`).join('')}</div>`,
     steps: [
-      cap('The two drives from this course', 'I had already analyzed both by hand for the assignments, without the tool, so each has an independent answer key.'),
-      cap('Project 1 is a demonstration, not a test', 'I wrote the eight questions after examining Project 1, so its result shows the idea works but can’t prove it.'),
-      cap('Project 2 is the fair test', 'The questions were committed on October 20, before I examined Project 2, and an automated test fails if they change.'),
-      cap('What I measured', 'How many evidence files it lists and where they rank, how deep you have to read to reach them, and how it compares with each check alone at the same number of files.'),
+      cap('The two drives from this course', 'I had already worked both by hand for the assignments, Project 1 in EnCase and Project 2 in FTK, so each has its own answer key.'),
+      cap('Project 1 is a demonstration, not a test', 'I wrote the checks after examining Project 1, so its result shows the idea works but can’t prove it.'),
+      cap('Project 2 is the real test', 'I locked the checks on October 20, before I examined Project 2, and an automated test fails if they change.'),
     ],
-    notes: 'I tested it on the two drives from our course projects. I had worked both by hand, Project 1 in EnCase and Project 2 in FTK, so each has an independent answer key. I wrote the questions after examining Project 1, so that one only counts as development. I locked the questions on October 20, before I examined Project 2, and an automated test fails if they change. That makes Project 2 a fair, held-out test.' });
+    notes: 'I tested it on the two drives from our course projects. I had worked both by hand, so each has an independent answer key. I built the checks on Project 1, locked them on October 20, and then tested on Project 2, so Project 2 is the fair test.' });
 
   add({ part: 'Testing', kind: 'content', title: 'Project 1: all seven found, six in the top ten', secs: 40,
-    html: `<div class="ab lab" style="left:110px;top:190px">The tool’s ranked list, top 20 of 76 files with a clue</div>
+    html: `<div class="ab lab" style="left:110px;top:190px">The tool’s top 20</div>
       ${rankStrip()}
-      <div class="ab" style="left:110px;top:340px;font:24px/1.3 var(--body)"><span class="chip gold">evidence</span>&nbsp; <span class="chip rose">decoy</span>&nbsp; out of 2,246 files on the drive</div>
-      <div class="ab lab" style="left:110px;top:450px" data-s="1">Same number of files reviewed: 12</div>
-      ${[['Changed at an unusual time, alone', 4, '#B9BEC6'], ['All checks combined, top 12', 6, '#F1BE48']].map((b, i) => `<div class="ab" style="left:110px;top:${510 + i * 110}px;width:1700px;height:90px" data-s="1">
+      <div class="ab" style="left:110px;top:340px;font:24px/1.3 var(--body)"><span class="chip gold">evidence</span>&nbsp; <span class="chip rose">decoy</span></div>
+      <div class="ab" style="left:420px;top:336px;font:700 28px/1.3 var(--body);color:#A8434F" data-s="2">Weak spot: #1 was a decoy</div>
+      <div class="ab lab" style="left:110px;top:450px" data-s="1">Reading 12 files</div>
+      ${[['Best single check', 4, '#B9BEC6'], ['All checks together', 6, '#F1BE48']].map((b, i) => `<div class="ab" style="left:110px;top:${510 + i * 110}px;width:1700px;height:90px" data-s="1">
         <div class="ab" style="left:0;top:22px;width:520px;font:700 28px/1.2 var(--body)">${b[0]}</div>
         <div class="ab bar" style="left:540px;top:12px;height:66px;width:${b[1] * 150}px;border-radius:10px;background:${b[2]};transition:width 1s cubic-bezier(.2,.7,.2,1)"></div>
         <div class="ab" style="left:${560 + b[1] * 150}px;top:18px;font:700 40px/1.2 var(--head)">${b[1]} of 7</div></div>`).join('')}
-      <div class="ab" style="left:110px;top:760px;width:1700px;font:700 26px/1.35 var(--body);color:#A8434F" data-s="2">Its weak spot: the very top file was a decoy (a locked Office file named TEMP.GIF), so when you read only one file, the narrowest single checks did better.</div>`,
+`,
     steps: [
       cap('All seven evidence files listed, six in the top ten', 'Out of 2,246 files, the tool listed 76. Every evidence file was among them, and all were in the top 16.'),
       cap('No single check found more than four', 'Head to head at the same budget: the unusual-time check flags 12 files and catches 4 pieces of evidence. The tool’s top 12 hold 6.'),
@@ -546,11 +533,11 @@
     notes: 'The date rules found something different: a pattern across the whole drive. On almost every file, the visible date is older than the protected copy, and it\'s set to a round number of seconds. Nearly every visible date was reset to one moment in October 2011, while the protected dates show the files were really written in two batches six years apart. A clue that fires on every file can\'t single out any one of them, so the score gives it almost no weight, and the report flags it as a finding about the whole drive. That\'s also a weakness of the date check commercial tools rely on: on its own, it pointed at nothing.' });
 
   add({ part: 'Testing', kind: 'content', title: 'Success criteria, set before Project 2', secs: 30,
-    html: `${[['Lists at least half of the evidence files', '7 of 16', 0], ['Beats every single check at the same number of files', 'not at the top of the list', 0], ['Every top-twenty flag is explained by the report alone', 'yes', 1], ['Every missed file is explained by what the tool reads', 'yes, all nine', 1]]
+    html: `${[['Finds half the evidence', '7 of 16', 0], ['Beats every single check', 'not at the very top', 0], ['Explains every top flag', 'all twenty', 1], ['Explains every miss', 'all nine', 1]]
       .map((r, i) => `<div class="ab" style="left:110px;top:${200 + i * 160}px;width:1700px;height:130px;border-radius:18px;background:#F7F7F7" data-s="${i}">
         <div class="ab" style="left:28px;top:25px;width:80px;height:80px;border-radius:50%;background:${r[2] ? '#2F3540' : '#A8434F'};color:#fff;display:flex;align-items:center;justify-content:center">${ico(r[2] ? 'check' : 'x', 46, 'currentColor', 2.6)}</div>
-        <div class="ab" style="left:140px;top:28px;width:1100px;font:700 34px/1.2 var(--body)">${i + 1}. ${r[0]}</div>
-        <div class="ab" style="left:140px;top:76px;width:1100px;font:26px/1.2 var(--body);color:#555">${r[2] ? 'Met' : 'Not met'}: ${r[1]}</div></div>`).join('')}`,
+        <div class="ab" style="left:140px;top:40px;width:900px;font:700 40px/1.2 var(--body)">${r[0]}</div>
+        <div class="ab" style="left:1100px;top:40px;width:560px;text-align:right;font:700 34px/1.2 var(--body);color:${r[2] ? '#2F3540' : '#A8434F'}">${r[1]}</div></div>`).join('')}`,
     steps: [
       cap('Criterion 1 was not met', 'I set four criteria before running Project 2, and I’m reporting them as found.'),
       cap('Criterion 2 was not met either', 'Combining beat the broad checks, but not the narrowest ones at the very top of the list.'),
@@ -563,17 +550,28 @@
     notes: 'To wrap up.' });
 
   add({ part: 'Wrap-up', kind: 'content', title: 'Limits and next steps', secs: 40,
-    html: `<div class="card" style="left:72px;top:175px;width:876px;height:700px" data-s="0">
-        <div class="ab lab" style="left:36px;top:34px">Limits of this test</div>
-        <div class="ab" style="left:36px;top:96px;width:800px;font:28px/1.4 var(--body)">${['Two drives is a very small sample, too small for statistics', 'Each answer key is one examiner’s findings and may be incomplete', 'Both drives are teaching cases with planted evidence, not real adversaries', 'Most date rules were tested on made-up cases, since Project 2 has no shortcuts, Prefetch or event logs'].map((t) => `<div style="margin-bottom:22px;padding-left:24px;text-indent:-24px">•&nbsp; ${t}</div>`).join('')}</div></div>
-      <div class="card" style="left:972px;top:175px;width:876px;height:700px;border-color:#2F3540" data-s="1">
-        <div class="ab lab" style="left:36px;top:34px">Next steps</div>
-        <div class="ab" style="left:36px;top:96px;width:800px;font:28px/1.4 var(--body)">${['Read document properties and the text inside pages', 'Test the shortcut, Prefetch and event log rules on a real Windows drive with known tampering', 'Add more drives with independent answer keys', 'The answer keys, test records and generators already ship with the tool, so others can test against the same data'].map((t) => `<div style="margin-bottom:22px;padding-left:24px;text-indent:-24px">•&nbsp; ${t}</div>`).join('')}</div></div>`,
+    html: `${[['Limits', '#A8434F', [['drive', 'Only two drives'], ['key', 'One examiner’s answer key'], ['file', 'Planted evidence, not real attackers']]],
+        ['Next steps', '#2F3540', [['page', 'Read the text inside files'], ['shield', 'Test on a real Windows drive'], ['list', 'Add more drives with answer keys']]]]
+      .map((c, i) => `<div class="card" style="left:${90 + i * 880}px;top:200px;width:820px;height:620px;border-color:${c[1]}" data-s="${i}">
+        <div class="ab lab" style="left:44px;top:40px;color:${c[1]}">${c[0]}</div>
+        ${c[2].map((r, k) => `<div class="ab" style="left:44px;top:${120 + k * 150}px;color:${c[1]}">${ico(r[0], 72, 'currentColor', 1.5)}</div>
+          <div class="ab" style="left:150px;top:${136 + k * 150}px;width:640px;font:700 36px/1.2 var(--body)">${r[1]}</div>`).join('')}</div>`).join('')}`,
     steps: [
-      cap('What this test can and can’t tell you', 'Having worked on the offensive side, I’d expect a capable adversary who knows which records a tool compares to try to fix all of them. That’s why a cleared or missing record is a clue too.'),
-      cap('Where it goes next', 'The misses point the way: read what’s inside files, and test the Windows rules on a real drive with known tampering.'),
+      cap('What this test can and can’t tell you', 'Two drives is a small sample, each answer key is my own work, and the evidence was planted for class. A capable attacker who knows which records a tool compares would try to fix all of them, which is why a missing record is a clue too.'),
+      cap('Where it goes next', 'The misses point the way: read what’s inside files, test the Windows rules on a real drive with known tampering, and add more drives with answer keys. The answer keys and test data already ship with the tool.'),
     ],
-    notes: 'Two drives is a very small sample, each answer key is one examiner\'s findings, and both drives are teaching cases, not real adversaries. Next, the misses point the way: read document properties and page text, test the shortcut, Prefetch and event log rules on a real Windows drive, and add more drives with independent answer keys. The answer keys and test data already ship with the tool so others can check their own methods.' });
+    notes: 'Two drives is a very small sample, each answer key is one examiner\'s findings, and both drives are teaching cases, not real attackers. Next: read the text inside files, test the Windows rules on a real drive, and add more drives with independent answer keys.' });
+
+  add({ part: 'Wrap-up', kind: 'content', title: 'Want the details? Read the paper', secs: 20,
+    html: `<div class="card" style="left:90px;top:200px;width:1100px;height:600px" data-s="0">
+        <div class="ab" style="left:50px;top:50px;color:#2F3540">${ico('page', 120, 'currentColor', 1.4)}</div>
+        <div class="ab" style="left:200px;top:62px;width:860px;font:700 40px/1.2 var(--head);color:#2F3540">Cross-Checking Windows Artifacts to Detect Anti-Forensic Tampering</div>
+        ${[['list', 'Full results for both drives'], ['search', 'Every check and how it works'], ['scale', 'How the score is worked out'], ['file', 'Every missed file, explained']]
+          .map((r, k) => `<div class="ab" style="left:${50 + (k % 2) * 520}px;top:${300 + Math.floor(k / 2) * 130}px;color:#A8434F">${ico(r[0], 64, 'currentColor', 1.5)}</div>
+            <div class="ab" style="left:${140 + (k % 2) * 520}px;top:${312 + Math.floor(k / 2) * 130}px;width:400px;font:700 32px/1.25 var(--body)">${r[1]}</div>`).join('')}</div>
+      <div class="ab" style="left:1350px;top:230px;width:400px;height:400px;background:#fff;border-radius:18px;padding:22px;box-shadow:0 4px 18px rgba(0,0,0,.12)"><img src="qr-paper.svg" alt="QR code for the paper" style="width:356px;height:356px"></div>
+      <div class="ab" style="left:1350px;top:650px;width:400px;text-align:center;font:700 26px/1.3 var(--body);color:#9C7400"><a href="../../../view/?d=ads-paper" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">Scan to read the paper</a></div>`,
+    notes: 'I kept this talk high level. If you want the full results, how each check works, how the score is worked out, or why each missed file was missed, it\'s all in the paper. Scan the code to read it.' });
 
   add({ part: 'Wrap-up', kind: 'closing', title: 'Questions?', secs: 10,
     html: `<div class="ab" style="left:115px;top:250px;font:700 120px/1 var(--head);color:#2F3540">Questions?</div>
