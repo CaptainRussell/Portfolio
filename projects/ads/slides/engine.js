@@ -440,7 +440,11 @@
     .clock{font-size:34px;font-variant-numeric:tabular-nums;font-weight:700}.plan{color:#bdbdbd}.sp{flex:1}
     button{font:inherit;font-size:16px;background:#3a3a3e;color:#fff;border:1px solid #555;border-radius:8px;padding:6px 12px;cursor:pointer}
     .main{flex:1;overflow:auto;padding:16px 24px}.cap{font-size:20px;color:#F1BE48;font-weight:700;margin-bottom:10px}
-    .notes{font-size:28px;line-height:1.45;white-space:pre-wrap}.next{margin-top:20px;font-size:19px;color:#bdbdbd}`;
+    .notes{font-size:28px;line-height:1.45;white-space:pre-wrap}.next{margin-top:20px;font-size:19px;color:#bdbdbd}
+    .blk{border-left:6px solid #3a3a3e;padding:10px 16px;margin:0 0 14px;border-radius:6px;opacity:.45}
+    .blk .k{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:#bdbdbd;margin-bottom:4px}
+    .blk .h{font-size:24px;font-weight:700;color:#F1BE48}.blk .b{font-size:24px;line-height:1.4;margin-top:4px;color:#ececee;font-weight:400}
+    .blk.now{opacity:1;border-color:#F1BE48;background:#2a2a2d}.blk.now .k{color:#F1BE48}.blk.later{opacity:.75}`;
   function openSpeaker() {
     if (spk && !spk.closed) { spk.focus(); return; }
     spk = window.open('', 'adsSpeakerView', 'width=1200,height=800');
@@ -462,8 +466,17 @@
     const d = spk.document, s = slides[idx], st = (s.steps || [])[step];
     d.getElementById('pos').textContent = `Slide ${idx + 1} of ${slides.length}: ${strip(s.title)}`;
     d.getElementById('stp').textContent = stepsOf(idx) > 1 ? `click ${step + 1} of ${stepsOf(idx)}` : '';
-    d.getElementById('cap').innerHTML = st && st.cap ? esc(strip(st.cap[0])) + (st.cap[1] ? `<div style="font-weight:400;color:#ececee;margin-top:6px">${esc(strip(st.cap[1]))}</div>` : '') : '';
-    d.getElementById('notes').textContent = s.notes || '';
+    const caps = s.steps || [];
+    if (caps.length > 1) {
+      d.getElementById('cap').innerHTML = caps.map((x, k) => `<div class="blk ${k === step ? 'now' : k < step ? 'done' : 'later'}" ${k === step ? 'id="cur"' : ''}>
+        <div class="k">${k === 0 ? 'On arrival' : 'Click ' + k}${k === step ? ' &middot; now' : ''}</div>
+        ${x.cap ? `<div class="h">${esc(strip(x.cap[0]))}</div>${x.cap[1] ? `<div class="b">${esc(strip(x.cap[1]))}</div>` : ''}` : ''}</div>`).join('');
+      d.getElementById('notes').textContent = '';
+      const cur = d.getElementById('cur'); if (cur) cur.scrollIntoView({ block: 'nearest' });
+    } else {
+      d.getElementById('cap').innerHTML = st && st.cap ? esc(strip(st.cap[0])) + (st.cap[1] ? `<div style="font-weight:400;color:#ececee;margin-top:6px">${esc(strip(st.cap[1]))}</div>` : '') : '';
+      d.getElementById('notes').textContent = s.notes || '';
+    }
     d.getElementById('nx').textContent = idx < slides.length - 1 ? `Next: ${strip(slides[idx + 1].title)}` : 'Last slide';
     d.getElementById('plan').textContent = `plan: end this slide by ${mmss(planTo[idx])}`;
   }
@@ -477,9 +490,10 @@
     let t = 0;
     slides.forEach((s, i) => {
       t += s.secs || 0;
-      const caps = (s.steps || []).filter((x) => x.cap).map((x, k) => `${k + 1}. ${strip(x.cap[0])}${x.cap[1] ? ': ' + strip(x.cap[1]) : ''}`).join('\n');
+      const st = s.steps || [];
+      const caps = st.length > 1 ? st.map((x, k) => `[${k === 0 ? 'On arrival' : 'Click ' + k}] ${x.cap ? strip(x.cap[0]) + (x.cap[1] ? ': ' + strip(x.cap[1]) : '') : ''}`).join('\n\n') : '';
       h += `<section><h2>${i + 1}. ${esc(strip(s.title))}</h2><div class="cue">${s.part} &middot; ${s.secs || 0} s &middot; end by ${mmss(t)}${stepsOf(i) > 1 ? ` &middot; ${stepsOf(i)} clicks` : ''}</div>` +
-        `<div class="say">${esc(s.notes || '')}${caps ? '\n\nClicks:\n' + esc(caps) : ''}</div></section>`;
+        `<div class="say">${caps ? esc(caps) : esc(s.notes || '')}</div></section>`;
     });
     $('script').innerHTML = h;
     $('script').querySelectorAll('section').forEach((x) => { x.style.gridTemplateColumns = '1fr'; });
